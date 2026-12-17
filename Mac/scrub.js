@@ -51,7 +51,7 @@ function bindWave(el){
   if(!d||e.button!==0||e.isPrimary===false)return;
   e.preventDefault();
   if(loopDrag)return;
-  if(el===mixWave&&loopRange&&B===null){startLoopDrag(el,e,null);return}
+  if(el===mixWave&&loopRange){startLoopDrag(el,e,null);return}
   const resume=scrub?.resume??!v.paused;
   beginScrub(el,e.pointerId);scrub.resume=resume;
   el.setPointerCapture(e.pointerId);move(e)

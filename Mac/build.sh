@@ -10,7 +10,7 @@ cat > "$app/Info.plist" <<PLIST
 <key>CFBundleExecutable</key><string>FretLens</string>
 <key>CFBundleIdentifier</key><string>local.fretlens.studio</string>
 <key>CFBundleVersion</key><string>1</string>
-<key>CFBundleShortVersionString</key><string>1.9</string>
+<key>CFBundleShortVersionString</key><string>1.9.1</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleIconFile</key><string>FretLens</string>
 <key>NSHighResolutionCapable</key><true/>

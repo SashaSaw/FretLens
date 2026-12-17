@@ -36,7 +36,7 @@ function step(n){v.pause();const at=d.rows[Math.min(d.rows.length-1,Math.max(0,i
 document.onkeydown=e=>{
  if(!$('home').hidden||!d||document.querySelector('dialog[open]')||e.target.tagName==='INPUT')return;
  if(e.key==='Escape'&&loopDrag){finishLoopDrag(null,true);return}
- if(e.key==='Escape'&&loopRange&&B===null){clearLoop();return}
+ if(e.key==='Escape'&&loopRange){clearLoop();return}
  if(!phone&&e.key==='Escape'&&tabRange){clearRange();return}
  if(e.key==='Escape'&&layout==='sheet'){setLayout('flow');return}
  if(e.code==='Space'){e.preventDefault();toggle()}

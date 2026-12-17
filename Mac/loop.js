@@ -1,4 +1,4 @@
-// A and B drive playback only after the suggested range is accepted.
+// While dragging, the highlighted range previews the next playback boundaries.
 let loopRange=null,loopDrag=null;
 const mixWave=$('wavemix'),loopWave=$('loopWave');
 const seekHint='Drag to seek · Scroll with two fingers for fine control';
@@ -7,15 +7,12 @@ function loopTime(t){
  return clock(ticks/100)+'.'+String(ticks%100).padStart(2,'0')
 }
 function drawLoop(){
- const selecting=!!loopRange&&B===null;
  loopWave.classList.toggle('hasLoop',!!loopRange);
- loopWave.classList.toggle('selectLoop',selecting);
- loopWave.classList.toggle('adjustLoop',!!loopDrag);
  $('loopRegion').hidden=!loopRange;
- $('loop').textContent=!loopRange?'Loop':selecting?'Start':'Clear';
- $('loop').title=!loopRange?'Suggest a loop at the playhead':selecting?'Play this loop':'Stop looping';
+ $('loop').textContent=loopRange?'Clear':'Loop';
+ $('loop').title=loopRange?'Stop looping':'Repeat the selection or one tab window';
  $('loop').setAttribute('aria-pressed',!!loopRange);
- mixWave.title=selecting?'Drag to select a loop, or press Start to use the suggestion':seekHint;
+ mixWave.title=loopRange?'Drag to replace the loop · Click to seek':seekHint;
  if(!loopRange)return;
  const {a,b}=loopRange;
  const left=a/d.duration*100,right=b/d.duration*100;
@@ -28,24 +25,26 @@ function drawLoop(){
   el.setAttribute('aria-valuetext',loopTime(t))
  }
  $('loopTimes').textContent='A '+loopTime(a)+'  –  B '+loopTime(b);
- $('markEnd').hidden=$('cancelLoop').hidden=!selecting
 }
 function clearLoop(){
+ clearTimeout(boundaryTimer);
  loopRange=loopDrag=A=B=null;
- drawLoop()
-}
-function suggestLoop(){
- const end=scrubLimit(Infinity),a=Math.max(0,Math.min(v.currentTime,end-span));
- loopRange={a,b:Math.min(end,a+span)};
  drawLoop()
 }
 function loop(){
  if(!d||loopDrag)return;
+ if(B!==null){clearLoop();return}
  if(scrub)finishScrub(false);
  cancelTap();
- if(B!==null)clearLoop();
- else if(loopRange)activateLoop(true);
- else suggestLoop()
+ const end=scrubLimit(Infinity);
+ const selected=!phone&&tabRange;
+ if(selected&&Math.min(selected.end,end)-selected.start>=.1){
+  loopRange={a:selected.start,b:Math.min(selected.end,end)}
+ }else{
+  const a=Math.max(0,Math.min(v.currentTime,end-span));
+  loopRange={a,b:Math.min(end,a+span)}
+ }
+ activateLoop(true)
 }
 function activateLoop(play){
  A=loopRange.a;B=loopRange.b;
@@ -97,10 +96,11 @@ function finishLoopDrag(e,cancel=false){
  loopDrag=null;
  if(cancel||!g.changed||loopRange.b-loopRange.a<.0999){
   loopRange=g.saved;drawLoop();
+  if(!cancel&&!g.changed&&!g.edge)skipTo(g.anchor,false);
   if(g.resume)v.play().catch(()=>{});
   return
  }
- activateLoop(B===null||g.resume)
+ activateLoop(!g.edge||g.resume)
 }
 for(const edge of ['a','b']){
  const el=$(edge==='a'?'loopA':'loopB');
@@ -116,10 +116,25 @@ for(const edge of ['a','b']){
    A=loopRange.a;B=loopRange.b;
    if(v.currentTime<A||v.currentTime>=B)seek(A)
   }
-  drawLoop()
+  drawLoop();scheduleBoundary()
  }
 }
 window.addEventListener('blur',()=>finishLoopDrag(null,true));
 v.addEventListener('ended',()=>{
  if(B!==null&&!scrub&&!loopDrag){seek(A);v.play().catch(()=>{})}
 });
+
+// WebKit can suspend animation frames while audio continues in the background.
+let boundaryTimer=null;
+function checkLoopBoundary(){
+ if(B===null||scrub||loopDrag||v.seeking||v.ended||v.currentTime<B)return false;
+ seek(A);return true
+}
+function scheduleBoundary(){
+ clearTimeout(boundaryTimer);
+ if(B===null||scrub||loopDrag||v.paused||v.seeking||v.ended||!v.playbackRate)return;
+ if(checkLoopBoundary())return;
+ boundaryTimer=setTimeout(scheduleBoundary,Math.max(12,(B-v.currentTime)*1000/v.playbackRate))
+}
+for(const event of ['playing','pause','seeked','ratechange','timeupdate'])
+ v.addEventListener(event,scheduleBoundary);

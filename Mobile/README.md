@@ -16,7 +16,7 @@ Direct imports analyse the complete soundtrack. Vocals and other instruments can
 
 ## Practise a loop
 
-Tap **Loop** to suggest one row’s duration from the playhead. Tap **Start** to accept it or drag across the waveform to set a new loop. The range between A and B stays mint. Drag either handle to change its boundary, or tap **Clear** to stop looping.
+Tap **Loop** to immediately repeat one row’s duration from the playhead. Drag across the waveform to replace the loop and start playing at A. The range between A and B stays mint. Drag either handle to change its boundary, or tap **Clear** to stop looping.
 
 ## Move a song
 

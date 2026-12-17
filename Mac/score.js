@@ -169,7 +169,7 @@ if(!phone)document.querySelector('.screen').onclick=toggle;
 function draw(force=false){
  if(!d||!width||!playhead)return;
  const t=scrub?.at??v.currentTime;
- if(!scrub&&!loopDrag&&B!==null&&t>=B&&!v.seeking&&!v.ended){seek(A);return}
+ if(checkLoopBoundary())return
  if(!force&&last===t)return;
  last=t;
  if(layout!=='flow')selectRow(t);
@@ -190,10 +190,7 @@ function describe(t){
  (r?'  ·  Tab '+shape(r.frets)+(r.audioFrets&&shape(r.audioFrets)!==shape(r.frets)?'  ·  Audio estimate '+shape(r.audioFrets):'')+(r.reviewed?'  ·  Reviewed':''):'')+
  '  |  Pitch centres (onset score)  '+(line.join('  ')||'—')
 }
-$('zoom').onchange=()=>{
- resetScore();
- if(loopRange&&B===null)suggestLoop()
-};
+$('zoom').onchange=resetScore;
 new ResizeObserver(()=>{if(d&&($('view').clientWidth!==width||$('view').clientHeight!==height))resetScore()}).observe($('view'));
 window.onresize=resetScore;
 

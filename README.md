@@ -66,11 +66,11 @@ The view selector on the tab card remembers your preference. Choose 3, 6 or 12 s
 
 ### Loop a passage
 
-Press **Loop** to suggest one tab window starting at the current playhead. With a 6-second view and the playhead at 0:20, the suggestion covers 0:20–0:26. Near the end, the window shifts back to fit.
+Press **Loop** to immediately play from A and return to A every time playback reaches B. On Mac, a highlighted tab passage sets the boundaries. Otherwise the loop covers one tab window starting at the current playhead. With a 6-second view and the playhead at 0:20, the loop covers 0:20–0:26. Near the end, the window shifts back to fit.
 
-- Press **Start** to repeat the suggestion, or drag across the main waveform in either direction. Releasing starts playback of the selected range. You can also press **Set B** during playback to set the end by ear.
+- Drag across the main waveform in either direction. Releasing starts playback of the selected range. You can also press **Set B** during playback to set the end by ear.
 - The waveform stays mint between A and B and turns grey outside. Drag either handle to trim the range. On Mac, hold Shift for finer dragging or focus a handle and use the arrow keys for 50 ms steps.
-- Press **×** to dismiss a suggestion or **Clear** to stop looping. Normal seeking remains available outside selection mode. Seeking outside the active range clears it.
+- Press **Clear** to stop looping. Click the waveform to seek. Seeking outside the active range clears it.
 
 ### Edit directly on the strings
 
