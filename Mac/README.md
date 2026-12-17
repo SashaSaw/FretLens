@@ -11,7 +11,7 @@ Launch FretLens.app from the project directory. Keep that directory in place. Th
 - Click Show pitches to expand the note roll, hand readings and motion graph. Hz values represent equal-tempered note centres. Onset scores are model activations.
 
 - Pick Scrolling, Fixed row or Just tabs above the video. The last two modes move the line across stationary notes. Just tabs follows all the rows on a single page.
-- Choose Edit tab to insert a missed note at the playhead. Set time first, then enter frets from high e to low E. Existing attacks are editable. Save notes stores the correction, and Undo reverses changes made while the song stays open.
+- Click an empty string, type a fret and press Return. Double-click a number to edit it or drag it to a new position. Option bypasses grid snapping between attacks. Chord editor allows precise timestamp and multi-string edits. Undo reverses changes while the song stays open.
 - Send to phone saves a portable file containing the corrected tab and three mixes. See the [phone guide](../Mobile/README.md).
 
 ## New session

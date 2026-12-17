@@ -9,6 +9,13 @@ section{border-radius:14px;background:var(--panel);border:1px solid var(--line);
 dialog{background:#1b1f22;border:1px solid #454a4e;border-radius:16px;color:inherit;max-width:min(92vw,980px);padding:22px}dialog::backdrop{background:#06080bd9}h2{margin:0 0 10px;font-size:19px}p{color:#c5ccd2;line-height:1.5}#photo{max-height:57vh;width:auto;max-width:100%;margin:10px auto;cursor:crosshair}input{width:62px}#problem{white-space:pre-wrap;user-select:text;overflow-wrap:anywhere}progress{width:100%;accent-color:var(--mint)}#progress{min-width:380px}
 @STYLE@
 </style>
+<output id="dropFret" hidden></output><output id="dropTime" hidden></output>
+<input id="inlineFret" aria-label="Fret number, 0 to 22" type="text" inputmode="numeric" maxlength="2" placeholder="0" autocomplete="off" hidden>
+<dialog id="fretWheel">
+<div class="flex between"><button onclick="closeCell()">Cancel</button><strong id="wheelTitle"></strong><button class="primary" onclick="closeCell(wheelFret())">Done</button></div>
+<div class="wheelWrap"><div id="numberWheel" aria-label="Choose fret"></div></div>
+<div class="flex between"><b id="wheelPitch"></b><button id="wheelRemove" onclick="closeCell(-1)">Remove note</button></div>
+</dialog>
 <output id="scrubPosition" hidden></output>
 <div id="home" hidden>
 <aside><div id="brand"></div>
@@ -38,7 +45,7 @@ dialog{background:#1b1f22;border:1px solid #454a4e;border-radius:16px;color:inhe
 <button id="flow" onclick="setLayout('flow')">Scrolling</button>
 <button id="fixed" onclick="setLayout('fixed')">Fixed row</button>
 <button id="sheet" onclick="setLayout('sheet')">Just tabs</button></div>
-<small id="readHint">The tab moves under a fixed playhead.</small><div class="editActions"><button id="undo" disabled onclick="undoEdit()">Undo</button><button onclick="openEditor()">＋ Edit tab</button></div></div>
+<small id="readHint">The tab moves under a fixed playhead.</small><div class="editActions"><button id="undo" disabled onclick="undoEdit()">Undo</button><button onclick="openEditor()">Chord editor</button></div></div>
 <div id="workspace">
 <div class="top">
 <section id="player"><div class="screen"><video id="video" playsinline preload="auto"></video><canvas id="frame" style="position:absolute;inset:0;height:100%;object-fit:contain;pointer-events:none"></canvas></div>

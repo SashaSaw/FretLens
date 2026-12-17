@@ -125,3 +125,28 @@ header #lib{min-width:80px}header{gap:8px}#score{overscroll-behavior:contain}
 #context{line-height:15px}
 #digits{white-space:normal;line-height:15px}
 @media(max-width:1020px){header button{font-size:12px;padding:7px 8px}}
+
+/* Inline tab editing */
+#view{-webkit-touch-callout:none;touch-action:pan-y;cursor:crosshair}
+#tiles .touchNote{display:block;position:absolute;z-index:1;pointer-events:auto;touch-action:none;width:20px;height:20px}
+#dropFret,#dropTime,#inlineFret{position:fixed;z-index:10;text-align:center;box-shadow:0 3px 12px #0008}
+#dropFret,#inlineFret{transform:translate(-50%,-50%);background:#99f5d5;color:#09251c;border-radius:6px;font:700 15px ui-monospace,monospace}
+#dropFret{pointer-events:none;width:22px;line-height:22px}
+#dropFret.blocked{background:#ffab97;color:#4e1000}
+#dropTime{pointer-events:none;transform:translateX(-50%);background:#2a4141;color:#dffbf2;border-radius:6px;padding:5px 8px;font:12px ui-monospace,monospace}
+#inlineFret{width:39px;height:27px;border:1px solid white;outline:none;padding:0;cursor:text;user-select:text}
+#inlineFret::placeholder{color:#477369}
+#fretWheel{width:min(375px,96vw);padding:16px}
+#wheelTitle{font-size:14px;letter-spacing:0}
+#wheelRemove{color:#ffb3a5}
+#wheelPitch{color:var(--mint)}
+.wheelWrap{position:relative;margin:12px auto}
+.wheelWrap:before{content:'';position:absolute;inset:84px 0;pointer-events:none;background:#74e2b921;border-block:1px solid #79e4bd66;border-radius:8px}
+#numberWheel{height:210px;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;padding-block:84px;mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent);touch-action:pan-y}
+#numberWheel button{width:100%;display:block;height:42px;scroll-snap-align:center;padding:0;background:none;border:none;font:500 22px ui-monospace,monospace;color:#aeb8bf}
+#numberWheel .picked{font-size:28px;color:var(--mint);font-weight:700}
+@media(max-height:400px){#numberWheel{height:126px;padding-block:42px}.wheelWrap:before{inset:42px 0}}
+
+#fretWheel .between{justify-content:space-between}
+#fretWheel button{touch-action:manipulation}
+#numberWheel button{touch-action:pan-y}

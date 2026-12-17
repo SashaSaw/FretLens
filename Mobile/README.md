@@ -8,7 +8,7 @@ The phone app is an offline practice companion. The Mac analyses a video once. T
 2. Transfer the file to Files on iPhone or Downloads on Android with AirDrop, USB or a file service you choose.
 3. Open FretLens on the phone, choose **Import session** and select that file. If a picker filters unknown types, choose all files.
 4. Select **Original**, **Guitar only** or **No guitar**. Tap play, tap a note to seek, or drag the waveform. Use **Just tabs** to read the whole piece or **Fixed row** for one line at a time. Swipe vertically to browse the full score.
-5. Use **Edit tab** to add or correct notes. Changes are local to the imported copy. Export a new session from the Mac to transfer later Mac changes. Importing a second file creates a separate session.
+5. Tap an empty spot on a string to add a note, or press and hold a number to correct it. Scroll the fret wheel and tap **Done**. Drag a note to move it. To scroll the page, swipe between the numbers. Changes are local to the imported copy. Export a new session from the Mac to transfer later Mac changes. Importing a second file creates a separate session.
 
 The file contains audio and note data. Only share it with people who should have access. Keep the original export as a backup. Removing the app or clearing web storage can remove the phone library. The phone does not sync changes back to the Mac.
 

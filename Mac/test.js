@@ -16,7 +16,7 @@ const rows=Array.from({length:385},(_,i)=>({
 env.session={duration:197,rows,waves:{mix:[50,20,70]},motion:[],visual:[],events:rows.flatMap(r=>r.detections)};
 vm.runInContext("makeMixer=()=>{};load([], 'demo',session,null)",env);
 env.cached=JSON.parse(messages.find(m=>m.op==='cache').data);
-vm.runInContext("interpret=()=>{throw Error('Unexpected recomputation')};load([], 'demo',session,cached)",env);
+vm.runInContext("globalThis.interpreter=interpret;interpret=()=>{throw Error('Unexpected recomputation')};load([], 'demo',session,cached)",env);
 vm.runInContext(`
 v.pause=()=>{v.paused=true};
 setLayout('fixed');
@@ -34,6 +34,36 @@ assert(tabText(corrected).includes('0.250'));
 v.currentTime=0;setLayout('flow')
 `,env);
 console.log('Fixed boundaries, page wrapping, note insertion, deletion and export OK');
+vm.runInContext(`
+interpret=globalThis.interpreter;
+const flowPoint=tabPoint(width*.28+run*.25/span,58,0,0);
+assert.equal(flowPoint.ms,250);
+assert.equal(flowPoint.string,5);
+assert.equal(flowPoint.fret,-1);
+setLayout('fixed');
+const insert=tabPoint(padX+run*.267/span,80,0,0);
+assert.equal(insert.ms,250);assert.equal(insert.string,4);
+assert(commitCell(insert,12));assert.equal(cellAt(250,4),12);
+const source=tabPoint(padX+run*.26/span,80,0,0);
+const target=tabPoint(padX+run*.505/span,58,0,0);
+assert.equal(target.ms,500);assert.equal(target.string,5);
+assert(commitCell(target,12,source));assert.equal(cellAt(250,4),-1);assert.equal(cellAt(500,5),12);
+assert.equal(cellAt(500,4),8);
+const occupied=tabPoint(padX+run*.5/span,80,0,0);
+assert(!commitCell(occupied,12,target));
+undoEdit();assert.equal(cellAt(500,5),-1);assert.equal(cellAt(250,4),12);
+undoEdit();assert.equal(cellAt(250,4),-1);
+setLayout('sheet');
+const sheetCell=tabPoint(padX+run*.5/span,58+21*5,2*rowHeight,0);
+assert.equal(sheetCell.ms,12500);assert.equal(sheetCell.string,0);
+assert.equal(sheetCell.fret,8);
+assert(commitCell(sheetCell,10));assert.equal(cellAt(12500,0),10);
+assert(commitCell({...sheetCell,fret:10},-1));assert.equal(cellAt(12500,0),-1);
+undoEdit();undoEdit();assert.equal(cellAt(12500,0),8);
+assert(!commitCell(sheetCell,23));
+setLayout('flow');
+`,env);
+console.log('Inline grid, chord snapping, drag, conflict, undo and all three layouts OK');
 const before=calls;
 vm.runInContext(`
 for(const name of ['renderGrip','describe','indexAt','tile','waveforms','interpret','buildIndex','prepareGrips','harmony','fingering']){

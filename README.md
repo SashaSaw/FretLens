@@ -45,7 +45,10 @@ Setup creates two local Python 3.11 environments, downloads the six-stem Demucs 
 | Click or drag a waveform | Seek without changing the mix |
 | Two-finger scroll on the tab or a waveform | Scrub backwards or forwards |
 | Shift + scroll | Scrub more precisely |
-| Click the tab | Jump to a nearby attack |
+| Click a fret or the time ruler | Seek to that position |
+| Click an empty string | Add a fret at that position |
+| Double-click a fret | Edit the number |
+| Drag a fret | Move one note in time or to another string |
 | ⌘S | Export a text tab and fingering guide |
 
 ## Read and edit the tab
@@ -58,11 +61,15 @@ Setup creates two local Python 3.11 environments, downloads the six-stem Demucs 
 
 The view selector remembers your preference. Choose 3, 6 or 12 seconds per row. The rows represent time windows independent of musical bar lines. In Just tabs, scroll vertically to browse and horizontally to scrub. Click a note on any row to start there. Play, looping, speed and the selected audio mix stay available when you change views. Press Escape to leave Just tabs.
 
-### Add a missed note
+### Edit directly on the strings
 
-1. Slow the recording down and seek to the attack. **Edit tab** pauses the player. If the playhead is within 40 ms of an attack the editor opens that chord.
-2. Adjust the time in seconds or use the 50 ms buttons. The six fields show the notes at the selected time, from high e to low E. Enter a fret from 0 to 22 and check the pitch below the field. Leave the other frets intact when adding to a chord. Clear a field to remove one note.
-3. Choose **Save notes**. Mint numbers mark corrected attacks. To remove a whole column use **Remove attack**. **Undo** reverses changes from the current session, one step at a time. To move an attack, add it at the new time and remove the old one.
+**On Mac**, click an empty spot on a string, type a fret from 0 to 22 and press Return. Double-click an existing number to replace it. Press Escape to cancel or select the whole number and press Backspace to delete just that note. Click the time ruler or Shift-click a string to seek without adding a note.
+
+**On a phone**, tap an empty spot or hold an existing number. Scroll the wheel to the fret you want and tap **Done**. The label shows the string, time and pitch. Choose **Remove note** to clear the selected string.
+
+**Drag a number** left or right to move it in time, or onto a different string to move the same fret number there. Changing strings changes the pitch. The destination previews as you move. Dropping onto an occupied spot leaves both notes intact. Use **Undo** to reverse the whole move.
+
+Placement snaps to nearby recorded attacks, so you can add notes to an existing chord. In gaps it uses a 125 ms grid, or 250 ms when zoomed out. This is a time grid independent of tempo. Hold Option on Mac to bypass the grid between attacks. For exact timestamps or changing several strings together, use **Chord editor**.
 
 Corrections update the tab, suggested grips and text export. The waveform and raw pitch detections stay as recorded, so you can compare the correction to the model output.
 
@@ -110,7 +117,7 @@ flowchart TD
     Q --> M
     Q --> T
     T --> U["Scrolling, Fixed row or Just tabs"]
-    U --> X["Edit tab"]
+    U --> X["Inline editor or chord editor"]
     X --> E
     K --> Y["Text export and fingering guide"]
     D --> Z["Portable session with three mixes"]

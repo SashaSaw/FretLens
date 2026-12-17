@@ -139,4 +139,5 @@ function applyTrack(){
 }
 @LIBRARY@
 @EDITOR@
+@DIRECT@
 animate();send('ready')

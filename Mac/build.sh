@@ -10,7 +10,7 @@ cat > "$app/Info.plist" <<PLIST
 <key>CFBundleExecutable</key><string>FretLens</string>
 <key>CFBundleIdentifier</key><string>local.fretlens.studio</string>
 <key>CFBundleVersion</key><string>1</string>
-<key>CFBundleShortVersionString</key><string>1.4</string>
+<key>CFBundleShortVersionString</key><string>1.5</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleIconFile</key><string>FretLens</string>
 <key>NSHighResolutionCapable</key><true/>
@@ -25,6 +25,7 @@ page=Path('Mac/studio.html').read_text()
 for name in ('app','shapes'):
     page=page.replace('@'+name.upper()+'@',Path('Mac/'+name+'.js').read_text())
 page=page.replace('@LIBRARY@',Path('Mac/library.js').read_text())
+page=page.replace('@DIRECT@',Path('Mac/direct.js').read_text())
 page=page.replace('@EDITOR@',Path('Mac/editor.js').read_text())
 page=page.replace('@SCRUB@',Path('Mac/scrub.js').read_text())
 page=page.replace('@STYLE@',Path('Mac/style.css').read_text())

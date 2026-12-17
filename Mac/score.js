@@ -7,7 +7,7 @@ function setLayout(value,save=true){
   $(key).classList.toggle('chosen',layout===key);
   $(key).setAttribute('aria-pressed',layout===key)
  }
- $('readHint').textContent={flow:'The tab moves under a fixed playhead.',fixed:'The line moves across each row. The next row appears automatically.',sheet:'Click a note to jump. Scroll vertically to browse the song.'}[layout];
+ $('readHint').textContent='Click a string to add · Double-click a fret to edit · Drag to move';
  $('score').classList.toggle('expanded',panel&&layout!=='sheet');
  resetScore()
 }
@@ -97,6 +97,7 @@ function tile(n){
  el.width=width*scale;el.height=height*scale;
  el.style.cssText='width:'+width+'px;height:'+height+'px;left:'+(sheet?0:n*width)+'px;top:'+(sheet?n*height:0)+'px';
  const c=el.getContext('2d');c.scale(scale,scale);c.textAlign='center';c.textBaseline='middle';c.font='11px ui-monospace,monospace';
+ const touchTargets=window.matchMedia?.('(any-pointer: coarse)').matches||!!document.querySelector('#pickFile');
  const a=n*span,b=a+span,x=t=>padX+(t-a)/span*run,dy=sheet?21:22;
  if(sheet){
   for(let j=0;j<6;j++)text(c,'eBGDAE'[j],22,58+j*dy,dim);
@@ -130,6 +131,12 @@ function tile(n){
   r.frets.forEach((f,i)=>{
    if(f<0)return;
    const y=58+(5-i)*dy;
+   // Native vertical scrolling remains enabled on empty space between note targets.
+   if(X>=0&&X<width&&touchTargets){
+    const hit=document.createElement('i');hit.className='touchNote';
+    hit.style.cssText='left:'+((sheet?0:n*width)+X-10)+'px;top:'+((sheet?n*height:0)+y-10)+'px';
+    $('tiles').append(hit)
+   }
    c.fillStyle=r.hand!=null?'#463327':'#2d3541';c.beginPath();c.roundRect(X-10,y-10,20,20,5);c.fill();
    text(c,f,X,y,r.edited?mint:r.hand!=null?gold:white)
   })
@@ -139,22 +146,12 @@ function tile(n){
 function align(){
  if(!playhead)return;
  const at=scrub?.at??v.currentTime;
- if(layout!=='flow')selectRow(at,true);
+ if(layout!=='flow'&&!gesture&&!fieldTarget)selectRow(at,true);
  playhead.currentTime=at*1000;playhead.playbackRate=v.playbackRate;
  if(scrub||v.paused||v.seeking||v.readyState<2)playhead.pause();else playhead.play()
 }
 for(const event of ['playing','seeked','pause','ratechange','ended'])v.addEventListener(event,align);
 for(const event of ['waiting','seeking'])v.addEventListener(event,()=>playhead?.pause());
-$('view').onclick=e=>{
- const n=layout==='sheet'?Math.floor((e.offsetY+$('view').scrollTop)/rowHeight):activeRow;
- const t=layout==='flow'?v.currentTime+(e.offsetX/width-.28)*span:
-  (n+Math.max(0,Math.min(.999999,(e.offsetX-padX)/run)))*span;
- const tolerance=10*span/run;
- const next=indexAt(t);
- const near=[d.rows[next],d.rows[next+1]].filter(Boolean).sort((a,b)=>Math.abs(a.time-t)-Math.abs(b.time-t))[0];
- seek(near&&Math.abs(t-near.time)<tolerance?near.time:t)
-};
-
 document.querySelector('.screen').onclick=toggle;
 function draw(force=false){
  if(!d||!width||!playhead)return;

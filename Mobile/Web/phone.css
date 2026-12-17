@@ -39,3 +39,7 @@ input{font-size:16px}#frets{gap:4px}
 #reading .editActions button{padding:7px 9px}
 #reading .editActions{gap:4px}
 @media(max-width:380px){#phoneMix{max-width:40%}}
+#timeline .title>div:first-child{font-size:0}
+#timeline .title>div:first-child:before{content:'Tap to add · Hold to edit · Drag to move';font-size:11px;color:var(--dim)}
+#timeline .title #counts{display:none}
+#reading .editActions button{font-size:12px}

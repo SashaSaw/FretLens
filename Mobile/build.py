@@ -9,7 +9,7 @@ page=page.replace('media-src file:', 'media-src blob:').replace('<main hidden>',
 page=page.replace('<div class="editActions">','<select id="phoneMix" aria-label="Track" onchange="switchAudio(+this.value)"><option value="0">Original</option><option value="1">Guitar only</option><option value="2">No guitar</option></select><div class="editActions">')
 page=page.replace('Import video','Import session').replace("send('portable')","void 0")
 page=page.replace('@APP@',source('app.js')).replace('@STYLE@',source('style.css')+(mobile/'Web/phone.css').read_text())
-for feature in ('shapes','score','scrub','editor','library'):
+for feature in ('shapes','score','scrub','editor','library','direct'):
     page=page.replace('@'+feature.upper()+'@',source(feature+'.js'))
 page=page.replace('@MIX@',(mobile/'Web/phone.js').read_text())
 page=page.replace("window.webkit.messageHandlers.studio.postMessage({op,...obj})","phoneMessage(op,obj)")
