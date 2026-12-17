@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src file:; img-src data: file:">
+<title>FretLens</title>
+<style>
+:root{color-scheme:dark;--bg:#101214;--panel:#191c20;--line:#303439;--dim:#a8b1b9;--mint:#79e4bd;--gold:#ffc082}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f2f6f8;font:13px -apple-system,sans-serif;user-select:none}
+main{padding:15px 20px 20px;max-width:1700px;margin:auto}header,.flex,.title,.tools,.legend{display:flex;align-items:center;gap:10px}header{gap:14px;padding-bottom:14px}strong{font-size:19px;letter-spacing:-.6px}button,select,input{font:inherit;color:inherit;border:1px solid #393e44;background:#25292e;border-radius:8px;padding:7px 11px;cursor:pointer}button:hover,select:hover{background:#363c41}button.primary,.on{background:var(--mint);border-color:transparent;color:#102d25;font-weight:600}button.primary:hover{background:#acf2d7}button:disabled{opacity:.45}select{max-width:36vw}#lib{flex:1;min-width:140px;margin-right:auto}button:focus-visible{outline:2px solid var(--gold)}
+section{border-radius:14px;background:var(--panel);border:1px solid var(--line);min-width:0;overflow:hidden}
+dialog{background:#1b1f22;border:1px solid #454a4e;border-radius:16px;color:inherit;max-width:min(92vw,980px);padding:22px}dialog::backdrop{background:#06080bd9}h2{margin:0 0 10px;font-size:19px}p{color:#c5ccd2;line-height:1.5}#photo{max-height:57vh;width:auto;max-width:100%;margin:10px auto;cursor:crosshair}input{width:62px}#problem{white-space:pre-wrap;user-select:text;overflow-wrap:anywhere}progress{width:100%;accent-color:var(--mint)}#progress{min-width:380px}
+@STYLE@
+</style>
+<output id="scrubPosition" hidden></output>
+<div id="home" hidden>
+<aside><div id="brand"></div>
+<button class="primary" onclick="send('import')">＋ &nbsp; Import video</button>
+<nav id="navigation"></nav>
+<div class="title"><small>PLAYLISTS</small><button class="subtle" onclick="editPlaylist()" aria-label="New playlist">＋</button></div>
+<div id="collections"></div>
+<div class="footnote">Saved on this Mac</div></aside>
+<div class="shelf">
+<div class="title"><h1 id="heading">Library</h1><input id="find" type="search" placeholder="Search songs" aria-label="Search songs" oninput="renderLibrary()"></div>
+<div id="spotlight"></div>
+<div class="title" id="shelfTitle"><h2 id="sectionName">Recently opened</h2><div id="actions"></div></div>
+<div id="cards"></div><p id="noResults"></p>
+</div></div>
+<dialog id="listEditor"><form id="listForm"><h2 id="editorHeading">New playlist</h2>
+<label for="listName">Playlist name</label><input id="listName" required maxlength="70" placeholder="Songs to learn" autocomplete="off">
+<p>Choose the songs for this playlist.</p><div id="choices"></div>
+<div class="flex between"><button type="button" id="removeList" onclick="removePlaylist()">Delete playlist</button>
+<button type="button" onclick="$('listEditor').close()">Cancel</button><button class="primary" id="saveList">Save playlist</button></div></form></dialog>
+<dialog id="deleteConfirm"><h2>Delete playlist?</h2><p>Your songs and analyses will stay in your library.</p><div class="flex"><button onclick="$('deleteConfirm').close()">Cancel</button><button onclick="deletePlaylist()">Delete playlist</button></div></dialog>
+<dialog id="assign"><h2>Add to playlists</h2><p id="assignTitle"></p><div id="membership"></div><div class="flex between"><button onclick="newFromSong()">＋ New playlist</button><button class="primary" onclick="saveMembership()">Done</button></div></dialog>
+<main hidden>
+<header><button onclick="goHome()">‹ Library</button><svg width="33" height="33" viewBox="0 0 36 36"><rect width="36" height="36" fill="#79e4bd" rx="10"/><path stroke="#102d25" stroke-linecap="round" stroke-width="3" d="M7 16v5m5-11v16m6-20v24m6-19v14m5-10v6"/></svg>
+<strong>FretLens</strong><select id="lib" aria-label="Session library" onchange="openSong(this.value)"></select>
+<button onclick="assignSong(id)">＋ Playlist</button><button onclick="send('folder')">Show files</button><button onclick="send('save')">Export tab</button><button class="primary" onclick="send('import')">＋ Import video</button></header>
+<div id="workspace">
+<div class="top">
+<section id="player"><div class="screen"><video id="video" playsinline preload="auto"></video><canvas id="frame" style="position:absolute;inset:0;height:100%;object-fit:contain;pointer-events:none"></canvas></div>
+<div class="scrub"><canvas id="wavemix"></canvas><i id="needle"></i></div>
+<div class="tools">
+<button id="play" class="primary" onclick="toggle()" title="Play or pause (space)">▶</button>
+<button onclick="step(-1)" title="Previous attack (left arrow)">◀│</button><button onclick="step(1)" title="Next attack (right arrow)">│▶</button>
+<span id="time">0:00</span><small id="duration"></small><select id="speed" aria-label="Playback speed" onchange="v.playbackRate=+this.value;sync()"><option value="1">1×</option><option value=".85">0.85×</option><option value=".75">0.75×</option><option value=".5">0.5×</option><option value=".25">0.25×</option></select>
+<button id="loop" onclick="loop()">Loop A</button></div></section>
+<section class="mixer pad">
+<div class="title"><div>Stem mixer <small id="mixState"></small></div><div class="seg"><button id="original" onclick="preset('original')">Original</button><button id="all" onclick="preset('all')">All stems</button><button id="minus" onclick="preset('minus')">No guitar</button></div></div>
+<div id="waves"></div>
+<div class="hint">Drag or scroll on any waveform to seek. Click a name to solo. <b>M</b> mutes a track.</div></section>
+</div>
+<section class="practice">
+<div class="grip pad">
+<div class="title">Fretting hand <small id="kind"></small></div>
+<div id="chord"></div><div id="notes"></div><canvas id="board"></canvas><div id="digits"></div><div class="hint" id="context"></div></div>
+<div id="timeline" class="pad">
+<div class="title"><div>Tablature <small id="counts"></small></div>
+<div class="flex"><select id="zoom" aria-label="Timeline width"><option value="3">3 sec</option><option value="6" selected>6 sec</option><option value="12">12 sec</option></select>
+<button id="detail" onclick="details()">Show pitches</button><button onclick="calibrate()">Track hand</button></div></div>
+<div id="score"><canvas id="axis"></canvas><div id="view"><div id="tiles"></div><div id="cursor"></div></div></div>
+<div class="legend"><b>● Hand + audio</b><span>○ Audio only</span><span id="coverage"></span></div>
+</div></section>
+<div id="inspect"></div></div>
+</main>
+<dialog id="setup"><h2>Map the fretboard</h2><p>Use a clear, steady shot. Click a fixed detail on the guitar body, then two known fret positions along the middle of the neck, then a finger touching the strings. Use the widest visible fret range.</p>
+<div class="flex">Lower fret <input id="low" type="number" min="0" max="23" value="3"> Higher fret <input id="high" type="number" min="1" max="24" value="12"> <b id="instruction"></b></div>
+<canvas id="photo"></canvas>
+<div class="flex between"><small>Rebuilds this session’s tab and replaces manual edits.</small><button onclick="resetPoints()">Reset</button><button onclick="$('setup').close()">Cancel</button><button id="track" class="primary" onclick="applyTrack()">Track hand</button></div></dialog>
+<dialog id="progress"><h2 id="stage"></h2><progress></progress><p>Analysing locally on this Mac.</p><button onclick="send('cancel')">Cancel</button></dialog>
+<dialog id="error"><h2>FretLens</h2><p id="problem"></p><button onclick="$('error').close()">Close</button></dialog>
+<script>
+@SHAPES@
+@APP@
+</script></html>

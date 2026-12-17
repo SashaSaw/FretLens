@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FretLens · Practice</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#131817;color:#f7f4e9;max-width:1100px;font:16px system-ui;padding:18px}header,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:23px;letter-spacing:-1px;margin:4px 0}a,.seen,b{color:#89e3c4}video{width:100%;max-height:44vh;background:#080a09;border-radius:12px;margin:12px 0}button,select{font:inherit;background:#28302e;color:inherit;border:1px solid #46514d;border-radius:7px;cursor:pointer;padding:7px 11px}button:hover{background:#414b46}small,p{color:#abb6b2;font-size:14px}#strip{display:flex;overflow-x:auto;scrollbar-color:#61847a transparent;margin:20px 0 8px;padding-bottom:8px}#strip button,#names{border:none;background:transparent;padding:0;min-width:66px;font:16px/29px ui-monospace,monospace}#names{position:sticky;left:0;min-width:30px;text-align:center;background:#131817}i{display:block;font-style:normal;background:linear-gradient(transparent 48%,#495553 48% 52%,transparent 52%)}span{background:#131817;padding:2px 4px}#strip button.active,#strip button.active span{background:#ffc883;color:#131817}#strip button:hover{outline:1px solid #89e3c4;outline-offset:-1px}#strip small{font-size:12px;color:inherit}#status{margin-left:auto}footer{display:flex;gap:18px;flex-wrap:wrap}a{text-underline-offset:4px}
+</style>
+<header><h1>FretLens <b> / </b> Practice</h1><small>Standard tuning · Six strings · Draft</small></header>
+<video id="v" controls playsinline src="@VIDEO@"></video><audio id="a" preload="auto" src="@STEM@"></audio>
+<nav><select id="speed" aria-label="Speed"><option>1</option><option>0.85</option><option>0.75</option><option>0.5</option></select>×
+<label><input type="checkbox" id="stem"> Separate track</label>
+<button id="loop">Loop from here</button><button id="next">Next visual cue</button></nav>
+<p id="info"></p><div id="strip"><div id="names">s<br>e<br>B<br>G<br>D<br>A<br>E</div></div>
+<p>Click a column to seek. <b>Mint times</b> use a hand estimate. White times rely on audio and nearby shapes. Columns show attacks, with spacing independent of duration.</p>
+<footer><a href="tab.txt">Plain text tab</a><a href="events.json">Note data</a></footer>
+<script>
+const rows=@DATA@;
+const el=id=>document.getElementById(id), video=el('v'), audio=el('a'), stemBox=el('stem'), rail=el('strip');
+const buttons=rows.map(r=>{
+ let b=document.createElement('button');
+ b.innerHTML='<small>'+r.time.toFixed(2)+'</small>'+r.frets.slice().reverse().map(f=>'<i>'+(f<0?'&nbsp;':'<span>'+f+'</span>')+'</i>').join('');
+ if(r.hand!=null)b.className='seen';
+ b.onclick=()=>{video.currentTime=r.time;video.play()};
+ rail.append(b);return b;
+});
+let current=-2,start=null,end=null;
+function sync(){
+ video.muted=stemBox.checked;
+ if(!stemBox.checked||video.paused){audio.pause();return}
+ audio.currentTime=video.currentTime;audio.playbackRate=video.playbackRate;
+ audio.play().catch(()=>{stemBox.checked=false;video.muted=false});
+}
+if(audio.src===video.src)stemBox.parentElement.hidden=true;
+stemBox.onchange=sync;video.onplaying=sync;video.onpause=sync;video.onseeked=sync;video.onwaiting=()=>audio.pause();
+el('speed').onchange=e=>{video.playbackRate=Number(e.target.value);sync()};
+el('loop').onclick=()=>{
+ if(start===null){start=video.currentTime;el('loop').textContent='Set loop end'}
+ else if(end===null&&video.currentTime>start+.15){end=video.currentTime;video.currentTime=start;el('loop').textContent='Clear loop';video.play()}
+ else{start=end=null;el('loop').textContent='Loop from here'}
+};
+el('next').onclick=()=>{
+ const visible=rows.filter(r=>r.hand!=null);
+ const r=visible.find(r=>r.time>video.currentTime+.1)||visible[0];
+ if(r)video.currentTime=r.time;
+};
+el('next').hidden=!rows.some(r=>r.hand!=null);
+function tick(){
+ const t=video.currentTime;
+ if(end!==null&&t>=end)video.currentTime=start;
+ if(stemBox.checked&&!video.paused&&Math.abs(audio.currentTime-t)>.13)audio.currentTime=t;
+ const i=rows.findLastIndex(r=>r.time<=t+.006);
+ if(i!==current){
+ buttons[current]?.classList.remove('active');current=i;
+ const r=rows[i];
+ el('info').textContent=r?(r.time.toFixed(2)+' s   ·   '+(r.hand==null?'Audio only':'Estimated hand centre at fret '+r.hand)+(r.reviewed?'   ·   Reviewed by ear and spectrum':'')):'Waiting for first attack';
+ if(r){buttons[i].classList.add('active');rail.scrollLeft=buttons[i].offsetLeft-rail.offsetLeft-rail.clientWidth*.38}
+ }
+ requestAnimationFrame(tick);
+}
+tick();
+</script></html>
