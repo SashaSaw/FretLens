@@ -35,7 +35,7 @@ Setup creates two local Python 3.11 environments, downloads the six-stem Demucs 
 1. From **Your library**, click **Import a video** or press ⌘O. Start with a short MP4 or MOV containing clear guitar and audio. The import runs on the CPU and may take a few minutes.
 2. Click **Guitar** to hear that track with the video. **M** mutes a track and **S** solos it. Blend vocals, guitar, bass, drums, piano and other instruments with the sliders. **Original** returns to the recorded mix.
 3. Click the chevron at the bottom right of the tab card to compare the detected notes with the tab. Use the arrows to inspect each attack. The diagram shows suggested fretting fingers, including barres. The high e string is at the top.
-4. Choose a slower speed, set **Loop A** and **Set B**, then try playing the phrase. **No guitar** mutes the separated guitar so you can take its place.
+4. Choose a slower speed, press **Loop** and drag across the waveform, then try playing the phrase. **No guitar** mutes the separated guitar so you can take its place.
 5. Return to **Library** to resume later. Create a playlist, name it and tick songs to include. The **＋** on a song card lets you add it to several playlists. Removing a playlist keeps the recordings.
 
 | Control | Action |
@@ -64,6 +64,14 @@ In **Just tabs**, hover over a chord name to see the grip for that timestamp. Th
 
 The view selector on the tab card remembers your preference. Choose 3, 6 or 12 seconds per row. The rows represent time windows independent of musical bar lines. In Just tabs, scroll vertically to browse and horizontally to scrub. Click a note on any row to start there. Play, looping, speed and the selected audio mix stay available when you change views. Press Escape to leave Just tabs.
 
+### Loop a passage
+
+Press **Loop** to suggest one tab window starting at the current playhead. With a 6-second view and the playhead at 0:20, the suggestion covers 0:20–0:26. Near the end, the window shifts back to fit.
+
+- Press **Start** to repeat the suggestion, or drag across the main waveform in either direction. Releasing starts playback of the selected range. You can also press **Set B** during playback to set the end by ear.
+- The waveform stays mint between A and B and turns grey outside. Drag either handle to trim the range. On Mac, hold Shift for finer dragging or focus a handle and use the arrow keys for 50 ms steps.
+- Press **×** to dismiss a suggestion or **Clear** to stop looping. Normal seeking remains available outside selection mode. Seeking outside the active range clears it.
+
 ### Edit directly on the strings
 
 **On Mac**, click an empty spot on a string, type a fret from 0 to 22 and press Return. Double-click an existing number to replace it. Press Escape to cancel or select the whole number and press Backspace to delete just that note. Click the time ruler or Shift-click a string to seek without adding a note.
@@ -82,7 +90,7 @@ Corrections update the tab, suggested grips and text export. The waveform and ra
 
 Updates and playback reuse the saved tab. **Drag across empty strings or the time ruler** to highlight a passage. Hold Shift to start on an existing fret. In Just tabs you can drag across rows. Choose a detection method and click **Reanalyse selection** to apply the result immediately. The curved Undo and Redo arrows reverse or restore the entire change. Escape clears the highlight.
 
-For a preview before applying, choose **Edit → Reanalyse Tab** with the passage selected. Alternatively, clear the selection, mark a loop using **Loop A** and **Set B**, then click **Reanalyse…** on the tab card or choose **Edit → Reanalyse Tab**. Without a loop the app starts with the current time window. You can type exact seconds or select **Whole song**.
+For a preview before applying, choose **Edit → Reanalyse Tab** with the passage selected. Alternatively, clear the selection, mark a loop using **Loop** and **Set B**, then click **Reanalyse…** on the tab card or choose **Edit → Reanalyse Tab**. Without a loop the app starts with the current time window. You can type exact seconds or select **Whole song**.
 
 - **Find quieter notes** lowers the onset threshold to 0.42. **Reduce extra notes** raises it to 0.62. **Standard detection** uses 0.52. These run Basic Pitch on the saved AAC guitar track, with context from adjacent audio. The original import used an uncompressed stem, so even standard settings may yield differences.
 - **Rethink string positions** reuses the original pitch events with audio-only fingering. **Restore session baseline** returns to the saved analysis.

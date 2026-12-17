@@ -115,3 +115,11 @@ dialog .flex{flex-wrap:wrap;gap:5px;margin-top:12px}
  main[data-video] .controls{display:flex;gap:0}
  main[data-video] #play{height:44px;width:44px}
 }
+#loopWave #loopA,#loopWave #loopB{width:19px}
+#loopInfo button{height:33px;padding-inline:10px}
+@media(orientation:landscape) and (max-height:520px){
+ #loopWave #loopA,#loopWave #loopB{width:12px}
+ #loopInfo{gap:3px;padding:3px 5px}
+ #loopTimes{font-size:10px}
+ #loopInfo button{padding-inline:5px}
+}

@@ -10,7 +10,7 @@ cat > "$app/Info.plist" <<PLIST
 <key>CFBundleExecutable</key><string>FretLens</string>
 <key>CFBundleIdentifier</key><string>local.fretlens.studio</string>
 <key>CFBundleVersion</key><string>1</string>
-<key>CFBundleShortVersionString</key><string>1.8</string>
+<key>CFBundleShortVersionString</key><string>1.9</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleIconFile</key><string>FretLens</string>
 <key>NSHighResolutionCapable</key><true/>
@@ -30,7 +30,7 @@ page=page.replace('@EDITOR@',Path('Mac/editor.js').read_text())
 page=page.replace('@SCRUB@',Path('Mac/scrub.js').read_text())
 page=page.replace('@STYLE@',Path('Mac/style.css').read_text())
 page=page.replace('@MIX@',Path('Mac/mix.js').read_text()).replace('@SCORE@',Path('Mac/score.js').read_text())
-for tag,file in [('REVIEW','review.js'),('EDITING','editing.html'),('PLAYLISTS','playlists.html'),('SHELF','shelf.js'),('EDITCSS','editing.css'),('VOICING','voicing.css')]:
+for tag,file in [('LOOPHTML','loop.html'),('LOOPCSS','loop.css'),('LOOPJS','loop.js'),('REVIEW','review.js'),('EDITING','editing.html'),('PLAYLISTS','playlists.html'),('SHELF','shelf.js'),('EDITCSS','editing.css'),('VOICING','voicing.css')]:
     page=page.replace('@'+tag+'@',Path('Mac',file).read_text())
 (out/'studio.html').write_text(page)
 with tempfile.TemporaryDirectory() as tmp:

@@ -14,6 +14,10 @@ Home shows the latest session and resume position. Songs lists the library alpha
 
 Direct imports analyse the complete soundtrack. Vocals and other instruments can create extra notes. The phone uses video for playback and derives fingerings from audio. For six-stem separation and a guitar-muted accompaniment, use the Mac workflow below.
 
+## Practise a loop
+
+Tap **Loop** to suggest one row’s duration from the playhead. Tap **Start** to accept it or drag across the waveform to set a new loop. The range between A and B stays mint. Drag either handle to change its boundary, or tap **Clear** to stop looping.
+
 ## Move a song
 
 1. Open the analysed session in FretLens on the Mac and choose **Send to phone**. Choose a filename ending in `.fretlens`. Finder reveals the file when it is ready.

@@ -195,3 +195,35 @@ let changes={250:[-1,-1,-1,-1,5,3],500:null};
 assert.equal(overlay(sourceRows,changes).length,prior);
 assert.deepEqual(overlay(sourceRows,{})[1].frets,restore)
 `,env);
+
+vm.runInContext(`
+const leftHandle=$('loopA'),rightHandle=$('loopB');
+for(const el of [mixWave,leftHandle,rightHandle])el.setPointerCapture=()=>{};
+mixWave.getBoundingClientRect=()=>({left:10,width:1970});
+v.duration=d.duration;v.currentTime=22;span=6;
+loop();assert.deepEqual(loopRange,{a:22,b:28});assert.equal(B,null);
+span=12;suggestLoop();assert.deepEqual(loopRange,{a:22,b:34});
+assert.equal($('loopRegion').hidden,false);
+mixWave.onpointerdown(pointer(510));mixWave.onpointermove(pointer(410));
+assert.deepEqual(loopRange,{a:40,b:50});
+mixWave.onpointerup(pointer(410));
+assert.equal(A,40);assert.equal(B,50);assert.equal(v.currentTime,40);assert(!v.paused);
+leftHandle.onpointerdown(pointer(405));leftHandle.onpointerup(pointer(425));
+assert.equal(A,42);assert.equal(B,50);
+rightHandle.onpointerdown(pointer(516));rightHandle.onpointerup(pointer(546));
+assert.equal(A,42);assert.equal(B,53);
+v.currentTime=53.05;draw(true);assert.equal(v.currentTime,42);
+v.pause();rightHandle.onpointerdown(pointer(530));rightHandle.onpointermove(pointer(860));rightHandle.onpointercancel(pointer(860));
+assert.equal(B,53);assert.deepEqual(loopRange,{a:42,b:53});assert(v.paused);
+leftHandle.onpointerdown(pointer(420));leftHandle.onpointerup(pointer(900));
+assert(Math.abs(B-A-.1)<.0001);assert(v.paused);
+loop();assert.equal(A,null);assert.equal(B,null);assert($('loopRegion').hidden);
+v.currentTime=195;loop();assert.deepEqual(loopRange,{a:185,b:197});
+loop();assert.equal(A,185);assert.equal(B,197);
+clearLoop();v.currentTime=0;loop();v.currentTime=4.1;markLoopEnd();
+assert.equal(A,0);assert.equal(B,4.1);
+assert.equal(mode,'minus');assert(muted.has('guitar'));
+clearLoop();v.duration=4;loop();assert.deepEqual(loopRange,{a:0,b:4});
+clearLoop()
+`,env);
+console.log('Loop suggestions, reverse drag, adjustable A/B edges, cancellation, repeat and mix OK');

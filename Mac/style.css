@@ -105,7 +105,7 @@ header #lib{min-width:80px}header{gap:8px}#score{overscroll-behavior:contain}
 .sheet #tiles canvas{background:#15191f}
 .sheet #tiles canvas.currentRow{background:#1b2929;box-shadow:inset 4px 0 var(--mint)}
 .sheet #player{display:flex;flex-direction:row;align-items:center}
-.sheet .scrub{flex:1;margin:0 14px}
+.sheet .scrub{flex:1;margin:0 16px}
 .sheet .tools{padding:8px 14px}
 .sheet #timeline .title{margin-bottom:5px}
 .sheet #timeline .legend{margin:4px 0}
@@ -160,3 +160,6 @@ header #lib{font-size:15px;letter-spacing:-.25px;overflow:hidden;white-space:now
  main:not(.sheet) #timeline .legend{margin-top:0}
  #rangeResult{top:10px;bottom:auto}
 }
+.tools #loop{width:60px;transition:none}
+.sheet #loopWave.hasLoop{margin:44px 16px 9px}
+.sheet #loopWave.hasLoop #loopInfo{display:flex}

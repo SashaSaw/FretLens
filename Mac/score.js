@@ -54,6 +54,11 @@ function waveforms(){
    for(let j=Math.floor(x/w*values.length);j<Math.ceil((x+2.5)/w*values.length);j++)p=Math.max(p,values[j]||0);
    const a=Math.max(.75,p*h*.0047);box(c,x,h/2-a,1.5,2*a,colors[k])
   }
+  if(k==='mix'){
+   const copy=$('loopColour');
+   copy.width=el.width;copy.height=el.height;
+   copy.getContext('2d').drawImage(el,0,0)
+  }
  }
 }
 function details(){
@@ -164,7 +169,7 @@ if(!phone)document.querySelector('.screen').onclick=toggle;
 function draw(force=false){
  if(!d||!width||!playhead)return;
  const t=scrub?.at??v.currentTime;
- if(!scrub&&B!==null&&t>=B&&!v.seeking){seek(A);return}
+ if(!scrub&&!loopDrag&&B!==null&&t>=B&&!v.seeking&&!v.ended){seek(A);return}
  if(!force&&last===t)return;
  last=t;
  if(layout!=='flow')selectRow(t);
@@ -185,7 +190,10 @@ function describe(t){
  (r?'  ·  Tab '+shape(r.frets)+(r.audioFrets&&shape(r.audioFrets)!==shape(r.frets)?'  ·  Audio estimate '+shape(r.audioFrets):'')+(r.reviewed?'  ·  Reviewed':''):'')+
  '  |  Pitch centres (onset score)  '+(line.join('  ')||'—')
 }
-$('zoom').onchange=resetScore;
+$('zoom').onchange=()=>{
+ resetScore();
+ if(loopRange&&B===null)suggestLoop()
+};
 new ResizeObserver(()=>{if(d&&($('view').clientWidth!==width||$('view').clientHeight!==height))resetScore()}).observe($('view'));
 window.onresize=resetScore;
 

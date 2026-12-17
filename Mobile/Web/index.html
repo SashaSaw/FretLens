@@ -1,7 +1,8 @@
 <!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; media-src blob:; img-src data:">
-<title>FretLens</title><style>@STYLE@</style>
+<title>FretLens</title><style>@STYLE@
+@LOOPCSS@</style>
 <body>
 <input id="pickVideo" type="file" accept="video/*" hidden>
 <dialog id="importOptions"><button class="close" onclick="$('importOptions').close()">Close</button>
@@ -44,14 +45,14 @@
   <div class="grip"><div class="flex between"><strong id="chord"></strong><small id="kind"></small></div><canvas id="board"></canvas><div id="notes"></div><div id="digits"></div><div id="context"></div></div>
  </div>
  <footer>
-  <div class="scrub"><canvas id="wavemix"></canvas><i id="needle"></i></div>
+  @LOOPHTML@
   <div class="times flex between"><span id="time">0:00</span><span id="duration"></span></div>
   <div class="flex controls">
    <select id="speed" aria-label="Speed" onchange="v.playbackRate=+this.value"><option value="1">1×</option><option value=".85">0.85×</option><option value=".75">0.75×</option><option value=".5">0.5×</option><option value=".25">0.25×</option></select>
    <button data-icon="prev" aria-label="Previous note" onclick="step(-1)"></button>
    <button id="play" data-icon="play" aria-label="Play or pause" onclick="toggle()"></button>
    <button data-icon="next" aria-label="Next note" onclick="step(1)"></button>
-   <button id="loop" onclick="loop()">Loop A</button>
+   <button id="loop" onclick="loop()">Loop</button>
   </div>
  </footer>
 </main>

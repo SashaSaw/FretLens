@@ -41,7 +41,7 @@ function finishScrub(resume=true){
  if(resume&&s.resume&&s.at<scrubLimit(Infinity))v.play().catch(()=>{})
 }
 function bindWave(el){
- el.title='Drag to seek · Scroll with two fingers for fine control';
+ el.title=seekHint;
  function move(e){
   const rect=el.getBoundingClientRect();
   queueScrub((e.clientX-rect.left)/rect.width*d.duration)
@@ -50,18 +50,29 @@ function bindWave(el){
  el.onpointerdown=e=>{
   if(!d||e.button!==0||e.isPrimary===false)return;
   e.preventDefault();
+  if(loopDrag)return;
+  if(el===mixWave&&loopRange&&B===null){startLoopDrag(el,e,null);return}
   const resume=scrub?.resume??!v.paused;
   beginScrub(el,e.pointerId);scrub.resume=resume;
   el.setPointerCapture(e.pointerId);move(e)
  };
- el.onpointermove=e=>{if(ours(e))move(e)};
- el.onpointerup=e=>{if(ours(e)){move(e);finishScrub()}};
- el.onpointercancel=el.onlostpointercapture=e=>{if(ours(e))finishScrub()};
+ el.onpointermove=e=>{
+  if(loopDrag?.el===el)moveLoopDrag(e);
+  else if(ours(e))move(e)
+ };
+ el.onpointerup=e=>{
+  if(loopDrag?.el===el)finishLoopDrag(e);
+  else if(ours(e)){move(e);finishScrub()}
+ };
+ el.onpointercancel=el.onlostpointercapture=e=>{
+  if(loopDrag?.el===el)finishLoopDrag(e,true);
+  else if(ours(e))finishScrub()
+ };
  bindScroll(el)
 }
 function bindScroll(el){
  el.addEventListener('wheel',e=>{
-  if(!d||e.ctrlKey||e.metaKey)return;
+  if(!d||loopDrag||e.ctrlKey||e.metaKey)return;
   if(el===$('score')&&layout==='sheet'&&Math.abs(e.deltaY)>Math.abs(e.deltaX))return;
   e.preventDefault();
   if(scrub&&scrub.pointer!==null)return;

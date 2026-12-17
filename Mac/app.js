@@ -32,10 +32,11 @@ function load(list,folder,data,cache,saved){
 function toggle(){if(scrub){finishScrub(false);return}if(v.paused)v.play().catch(()=>{});else v.pause()}
 function seek(t){v.currentTime=scrubLimit(t);last=-1}
 function step(n){v.pause();const at=d.rows[Math.min(d.rows.length-1,Math.max(0,idx+n))];if(at)seek(at.time)}
-function clearLoop(){A=B=null;$('loop').textContent='Loop A'}
-function loop(){if(A==null){A=v.currentTime;$('loop').textContent='Set B'}else if(B==null&&v.currentTime>A+.1){B=v.currentTime;seek(A);$('loop').textContent='Clear';v.play()}else clearLoop()}
+@LOOPJS@
 document.onkeydown=e=>{
  if(!$('home').hidden||!d||document.querySelector('dialog[open]')||e.target.tagName==='INPUT')return;
+ if(e.key==='Escape'&&loopDrag){finishLoopDrag(null,true);return}
+ if(e.key==='Escape'&&loopRange&&B===null){clearLoop();return}
  if(!phone&&e.key==='Escape'&&tabRange){clearRange();return}
  if(e.key==='Escape'&&layout==='sheet'){setLayout('flow');return}
  if(e.code==='Space'){e.preventDefault();toggle()}

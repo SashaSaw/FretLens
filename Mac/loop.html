@@ -1,0 +1,13 @@
+<div class="scrub" id="loopWave">
+ <canvas id="wavemix"></canvas><i id="needle"></i>
+ <div id="loopRegion" hidden>
+  <canvas id="loopColour" aria-hidden="true"></canvas>
+  <button id="loopA" type="button" role="slider" aria-label="Loop start" title="Drag A · Arrow keys adjust by 0.05 s">A</button>
+  <button id="loopB" type="button" role="slider" aria-label="Loop end" title="Drag B · Arrow keys adjust by 0.05 s">B</button>
+  <div id="loopInfo">
+   <span id="loopTimes"></span>
+   <button id="markEnd" onclick="markLoopEnd()" title="Use the current playback position as B">Set B</button>
+   <button id="cancelLoop" onclick="clearLoop()" aria-label="Cancel loop selection" title="Cancel loop selection">×</button>
+  </div>
+ </div>
+</div>
