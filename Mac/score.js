@@ -87,6 +87,7 @@ function resetScore(){
   if(panel){c.font='10px -apple-system';if(d.visual.some(p=>p[1]!=null))text(c,'Hand',w/2,h-116);text(c,'Move',w/2,h-99);for(let n=48;n<=84;n+=12)text(c,pitch(n),w/2,h-7-(n-40)*1.7)}
  }
  for(let n=flow?-1:0;n<rowCount+(flow?1:0);n++)tile(n);
+ if(!phone&&tabRange)paintRange();
  const move=x=>({transform:'translate3d('+x+'px,0,0)'});
  playhead=flow
   ? $('tiles').animate([move(width*.28),move(width*(.28-d.duration/span))],{duration:d.duration*1000,fill:'both',easing:'linear'})

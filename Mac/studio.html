@@ -55,9 +55,16 @@ dialog{background:#1b1f22;border:1px solid #454a4e;border-radius:16px;color:inhe
 <select id="zoom" aria-label="Timeline width"><option value="3">3 sec</option><option value="6" selected>6 sec</option><option value="12">12 sec</option></select>
 <button class="icon" id="undo" title="Undo tab edit" aria-label="Undo tab edit" onclick="undoEdit()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 10l6 6M3 10h11a7 7 0 0 1 7 7v2"/></svg></button><button class="icon" id="redo" title="Redo tab edit" aria-label="Redo tab edit" onclick="redoEdit()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l6 6-6 6M21 10H10a7 7 0 0 0-7 7v2"/></svg></button></div></div>
 <div id="score"><canvas id="axis"></canvas><div id="view"><div id="tiles"></div><div id="cursor"></div></div></div>
-<div class="legend"><span>Click a string to add · Drag to move · Right-click to delete</span><span id="coverage"></span><button id="retry" onclick="openReview()">Reanalyse…</button><button class="icon" id="detail" title="Toggle pitches" aria-label="Toggle pitches" onclick="details()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button></div>
+<div class="legend"><span id="dragHint">Drag across empty tab to select · Drag a fret to move</span><span id="coverage"></span>
+<div id="rangeActions" hidden>
+<span id="rangeLabel"></span>
+<button onclick="clearRange()" aria-label="Clear selection" title="Clear selection (Escape)">×</button>
+<select id="rangeMode" aria-label="Reanalysis method">
+<option value="standard">Standard</option><option value="sensitive">Quieter notes</option><option value="strict">Fewer notes</option><option value="positions">String positions</option>
+</select></div>
+<button id="retry" onclick="retryTab()">Reanalyse…</button><button class="icon" id="detail" title="Toggle pitches" aria-label="Toggle pitches" onclick="details()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button></div>
 </div></section>
-<div id="inspect"></div></div>
+<output hidden id="rangeResult" role="status"></output><div id="inspect"></div></div>
 </main>
 <dialog id="editDialog"><form id="editForm">
 <h2>Edit tab</h2>

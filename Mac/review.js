@@ -25,7 +25,10 @@ function reviewRange(start,end){
 function openReview(){
  cancelTap();clearNote();finishScrub(false);v.pause();
  const start=Math.min(Math.floor(v.currentTime/span)*span,Math.max(0,d.duration-.001));
- if(B!=null)reviewRange(A,B);
+ if(tabRange){
+  $('retryMode').value=$('rangeMode').value;
+  reviewRange(tabRange.start,tabRange.end)
+ }else if(B!=null)reviewRange(A,B);
  else reviewRange(start,Math.min(d.duration,start+span));
  $('review').showModal()
 }
@@ -48,7 +51,16 @@ function compareRows(baseline,fresh,edits,start,end){
  return {diff,rows:Array.from(merged.values()).sort((a,b)=>a.time-b.time)}
 }
 function showComparison(rows){
- if(!$('review').open||!pendingReview||pendingReview.id!==id)return;
+ if(!pendingReview||pendingReview.id!==id)return;
+ if(pendingReview.direct){
+  const {start,end}=pendingReview.request;
+  pendingReview=null;
+  const {diff,rows:updated}=compareRows(sourceRows,rows,corrections,start,end);
+  if(diff.length)applyEdits({...corrections,_rows:updated});
+  rangeFeedback(diff.length?'Updated '+diff.length+(diff.length===1?' timestamp':' timestamps')+' · ⌘Z to undo':'No changes in this selection');
+  return
+ }
+ if(!$('review').open)return;
  const {start,end}=pendingReview.request;
  proposal=compareRows(sourceRows,rows,corrections,start,end);
  const {diff}=proposal;
@@ -84,3 +96,81 @@ $('reviewForm').onsubmit=e=>{
  else send('preview',pendingReview)
 };
 $('review').onclose=()=>{pendingReview=proposal=null};
+
+// Store seconds, not viewport coordinates. The highlight rides inside the
+// cached score so scrolling and playback require no per-frame drawing.
+let tabRange=null,feedbackTimer=null;
+const shading=element('div','rangeShading');
+function clearRange(){
+ tabRange=null;shading.replaceChildren();
+ $('rangeActions').hidden=true;
+ $('dragHint').hidden=$('coverage').hidden=false;
+ $('retry').textContent='Reanalyse…';
+ $('retry').classList.remove('applyRange');
+ $('rangeResult').hidden=true
+}
+function rangeTime(e){
+ const rect=surface.getBoundingClientRect();
+ const x=e.clientX-rect.left,y=e.clientY-rect.top;
+ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+ let seconds;
+ if(layout==='flow'){
+  const origin=(playhead?.currentTime??v.currentTime*1000)/1000;
+  seconds=origin+(clamp(x,0,width)/width-.28)*span
+ }else{
+  const row=layout==='sheet'?clamp(Math.floor((surface.scrollTop+y)/rowHeight),0,rowCount-1):activeRow;
+  seconds=(row+clamp((x-padX)/run,0,1))*span
+ }
+ return Math.round(clamp(seconds,0,d.duration)*1000)/1000
+}
+function dragRange(g,e,done=false){
+ if(!done)surface.style.cursor='col-resize';
+ const end=rangeTime(e);
+ if(g.anchor===end)clearRange();
+ else{
+  tabRange={start:Math.min(g.anchor,end),end:Math.max(g.anchor,end)};
+  paintRange()
+ }
+ if(done||layout!=='sheet')return;
+ if(g.scrollFrame)cancelAnimationFrame(g.scrollFrame);
+ const r=surface.getBoundingClientRect();
+ const delta=e.clientY<r.top+15?-10:e.clientY>r.bottom-15?10:0;
+ if(delta)g.scrollFrame=requestAnimationFrame(()=>{
+  if(gesture!==g)return;
+  const prev=surface.scrollTop;
+  surface.scrollTop+=delta;
+  if(surface.scrollTop!==prev)dragRange(g,e)
+ })
+}
+function paintRange(){
+ const {start,end}=tabRange,sheet=layout==='sheet',flow=layout==='flow';
+ const first=flow?0:Math.floor(start/span),last=flow?0:Math.ceil(end/span)-1;
+ const pieces=[];
+ for(let n=first;n<=last;n++){
+  const begin=flow?start:Math.max(start,n*span);
+  const stop=flow?end:Math.min(end,(n+1)*span);
+  const left=(sheet?0:n*width)+padX+(begin-n*span)*run/span;
+  const band=element('div','rangeBand');
+  band.style.cssText='left:'+left+'px;top:'+(sheet?n*rowHeight:0)+'px;width:'+((stop-begin)*run/span)+'px;height:'+rowHeight+'px';
+  pieces.push(band)
+ }
+ shading.replaceChildren(...pieces);
+ if(shading.parentNode!==$('tiles'))$('tiles').append(shading);
+ $('dragHint').hidden=$('coverage').hidden=true;
+ $('rangeLabel').textContent=start.toFixed(3)+' – '+end.toFixed(3)+' s';
+ $('rangeActions').hidden=false;
+ $('retry').textContent='Reanalyse selection';
+ $('retry').classList.add('applyRange')
+}
+function retryTab(){
+ if(!tabRange)return openReview();
+ cancelTap();finishScrub(false);v.pause();
+ pendingReview={id,direct:true,request:{...tabRange,mode:$('rangeMode').value}};
+ send('preview',pendingReview)
+}
+function rangeFeedback(message){
+ const notice=$('rangeResult');
+ notice.textContent=message;notice.hidden=false;
+ clearTimeout(feedbackTimer);
+ feedbackTimer=setTimeout(()=>notice.hidden=true,3000)
+}

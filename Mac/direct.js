@@ -185,6 +185,7 @@ wheel.onscroll=wheelReadout;
 $('fretWheel').oncancel=e=>{e.preventDefault();closeCell()};
 function abandonGesture(){
  if(gesture)clearTimeout(gesture.hold);
+ if(gesture?.scrollFrame)cancelAnimationFrame(gesture.scrollFrame);
  gesture=null;surface.style.cursor='';
  if(!fieldTarget)hideTarget()
 }
@@ -198,13 +199,18 @@ surface.onpointerdown=e=>{
  if(!moving)clearNote();
  if(fieldTarget)finishTyping(false);
  if(scrub)finishScrub(false);
+ if(!phone)clearRange();
  const cell=locate(e);
- if(!cell)return;
+ if(!cell&&(phone||e.pointerType!=='mouse'||moving))return;
  const touch=e.pointerType==='touch'||e.pointerType==='pen';
  const twice=delayedSeek&&sameCell(delayedSeek.cell,cell);
  const resume=twice?delayedSeek.resume:!v.paused;
  cancelTap();abandonGesture();
- const g=gesture={id:e.pointerId,cell,touch,twice,resume,x:e.clientX,y:e.clientY,seek:e.shiftKey||cell.ms==null};
+ const g=gesture={id:e.pointerId,cell,touch,twice,resume,x:e.clientX,y:e.clientY,seek:e.shiftKey||cell?.ms==null};
+ if(!phone&&!touch&&!moving&&(g.seek||cell.fret<0)){
+  e.preventDefault();v.pause();
+  g.anchor=rangeTime(e)
+ }
  if(!g.seek&&(!touch||cell.fret>=0)){
   e.preventDefault();v.pause()
  }
@@ -231,6 +237,7 @@ surface.onpointermove=e=>{
  if(g.id!==e.pointerId)return;
  if(!g.drag&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<(g.touch?8:4))return;
  clearTimeout(g.hold);g.drag=true;
+ if(g.anchor!=null){dragRange(g,e);return}
  if(moving||g.seek||!(g.cell.fret>=0))return;
  surface.style.cursor='grabbing';
  const target=locate(e);
@@ -240,6 +247,8 @@ surface.onpointerup=e=>{
  const g=gesture;
  if(!g||g.id!==e.pointerId)return;
  abandonGesture();
+ if(g.drag&&g.anchor!=null){dragRange(g,e,true);return}
+ if(!g.cell)return;
  if(moving){if(!g.drag)placeNote(g.cell);return}
  if(g.drag){
   if(!g.seek&&g.cell.fret>=0)commitCell(locate(e),g.cell.fret,g.cell);
@@ -258,6 +267,7 @@ surface.onpointerleave=()=>{if(!gesture&&!fieldTarget)hideTarget()};
 surface.oncontextmenu=e=>{
  e.preventDefault();
  if(phone||fieldTarget||e.target.closest('.voicing'))return;
+ clearRange();
  const cell=locate(e);
  clearNote();cancelTap();abandonGesture();
  if(!(cell?.fret>=0))return;

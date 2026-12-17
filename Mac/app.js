@@ -10,6 +10,7 @@ function busy(s){
 function failure(s){$('problem').textContent=s;$('error').showModal()}
 function empty(){$('workspace').hidden=true}
 function load(list,folder,data,cache,saved){
+ if(!phone)clearRange();
  $('home').hidden=true;document.querySelector('main').hidden=false;
  window.scrollTo(0,0);
  finishScrub(false);$('workspace').hidden=false;v.pause();d=data;id=folder;idx=-2;last=-1;
@@ -35,6 +36,7 @@ function clearLoop(){A=B=null;$('loop').textContent='Loop A'}
 function loop(){if(A==null){A=v.currentTime;$('loop').textContent='Set B'}else if(B==null&&v.currentTime>A+.1){B=v.currentTime;seek(A);$('loop').textContent='Clear';v.play()}else clearLoop()}
 document.onkeydown=e=>{
  if(!$('home').hidden||!d||document.querySelector('dialog[open]')||e.target.tagName==='INPUT')return;
+ if(!phone&&e.key==='Escape'&&tabRange){clearRange();return}
  if(e.key==='Escape'&&layout==='sheet'){setLayout('flow');return}
  if(e.code==='Space'){e.preventDefault();toggle()}
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}

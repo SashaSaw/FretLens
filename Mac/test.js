@@ -6,7 +6,7 @@ function el(){
  return {style:{},clientWidth:780,clientHeight:230,hidden:false,children:[],append(){},classList:{toggle(){},remove(){},add(){}},addEventListener(){},replaceChildren(){},setAttribute(){},getContext(){return context},animate(){return {pause(){},play(){},cancel(){}}},pause(){},paused:true,currentTime:0,nextElementSibling:{style:{}},value:'6'}
 }
 const elements={},messages=[];
-const env={console,Option:class{},requestAnimationFrame(){},ResizeObserver:class{observe(){}},document:{body:el(),getElementById(id){return elements[id]??=el()},createElement:el,querySelector:el},window:{scrollTo(){},addEventListener(){},webkit:{messageHandlers:{studio:{postMessage(o){messages.push(o)}}}}},devicePixelRatio:2,assert};
+const env={console,clearTimeout(){},setTimeout(){},Option:class{},requestAnimationFrame(){},ResizeObserver:class{observe(){}},document:{body:el(),getElementById(id){return elements[id]??=el()},createElement:el,querySelector:el},window:{scrollTo(){},addEventListener(){},webkit:{messageHandlers:{studio:{postMessage(o){messages.push(o)}}}}},devicePixelRatio:2,assert};
 vm.createContext(env);
 vm.runInContext(code,env);
 const rows=Array.from({length:385},(_,i)=>({
@@ -110,6 +110,34 @@ redoEdit();assert.equal(cellAt(500,0),3);
 undoEdit();
 `,env);
 console.log('Range boundaries, protected corrections and reanalysis undo/redo OK');
+vm.runInContext(`
+surface.setPointerCapture=()=>{};
+surface.getBoundingClientRect=()=>({left:0,top:0,bottom:height});
+surface.scrollTop=0;
+$('rangeMode').value='standard';
+for(const mode of ['fixed','flow','sheet']){
+ v.currentTime=6;setLayout(mode);
+ const eventAt=(f,row=0)=>({pointerId:1,pointerType:'mouse',button:0,preventDefault(){},
+   clientX:padX+run*f,clientY:row*rowHeight+14});
+ const a=eventAt(.75,mode==='sheet'?1:0),b=eventAt(.25);
+ surface.onpointerdown(a);surface.onpointermove(b);surface.onpointerup(b);
+ assert.deepEqual(tabRange,mode==='sheet'?{start:7.5,end:16.5}:mode==='flow'?{start:5.82,end:8.82}:{start:7.5,end:10.5});
+ const beforeRange=JSON.stringify(sourceRows),depth=undoStack.length;
+ retryTab();
+ const {start,end}=pendingReview.request;
+ assert.equal(start,tabRange.start);assert.equal(end,tabRange.end);
+ showComparison([]);
+ assert.equal(undoStack.length,depth+1);
+ assert(!sourceRows.some(r=>r.time>=start&&r.time<end));
+ const afterRange=JSON.stringify(sourceRows);
+ undoEdit();assert.equal(JSON.stringify(sourceRows),beforeRange);
+ redoEdit();assert.equal(JSON.stringify(sourceRows),afterRange);
+ retryTab();showComparison([]);assert.equal(undoStack.length,depth+1);
+ undoEdit();clearRange()
+}
+setLayout('flow');
+`,env);
+console.log('Reverse selection, wrapped ranges, direct reanalysis, undo/redo and unchanged results OK');
 const before=calls;
 vm.runInContext(`
 for(const name of ['renderGrip','describe','indexAt','tile','waveforms','interpret','buildIndex','prepareGrips','harmony','fingering']){

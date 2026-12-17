@@ -16,7 +16,9 @@ Launch FretLens.app from the project directory. Keep that directory in place. Th
 
 ## Compare a passage
 
-Choose Loop A and Set B, then Reanalyse… on the tab card. Set the time range, choose a method and click Compare. The two columns show the old and proposed frets from low E to high e. Apply changes commits the preview as one undoable edit. Cancel keeps the existing tab. See the [method guide](../README.md#reanalyse-a-section-on-mac).
+Drag across empty strings or the time ruler, or Shift-drag starting on a fret. Click **Reanalyse selection** to update the highlighted time range. Use the Undo and Redo arrows to switch between versions. Press Escape to clear the selection.
+
+For a preview, use Edit → Reanalyse Tab, or clear the selection and choose Loop A and Set B, then Reanalyse… on the tab card. Set the time range, choose a method and click Compare. The two columns show the old and proposed frets from low E to high e. Apply changes commits the preview as one undoable edit. Cancel keeps the existing tab. See the [method guide](../README.md#reanalyse-a-section-on-mac).
 
 ## New session
 

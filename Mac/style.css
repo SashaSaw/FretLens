@@ -149,3 +149,14 @@ header #lib{font-size:15px;letter-spacing:-.25px;overflow:hidden;white-space:now
 #difference b{position:sticky;top:0;background:#293038}
 #difference span:nth-child(3n){color:var(--mint)}
 @media(max-width:1320px){#timeline #coverage{display:none}}
+.rangeShading{position:absolute;inset:0;pointer-events:none;z-index:1}
+.rangeBand{position:absolute;background:#79e4bd29;border-inline:2px solid var(--mint);box-shadow:inset 0 0 0 1px #79e4bd38}
+#rangeActions{display:flex;gap:5px;align-items:center;white-space:nowrap;color:var(--mint);font-variant-numeric:tabular-nums}
+#rangeActions button{font-size:17px;padding:2px 7px;background:transparent;border:0}
+#rangeActions select{font-size:12px}
+#retry.applyRange{transition:none;background:var(--mint);color:#102d25;font-weight:650}
+#rangeResult{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#223c37;color:var(--mint);border:1px solid #436d62;box-shadow:0 6px 24px #0007;padding:10px 16px;border-radius:12px;pointer-events:none;z-index:12}
+@media(max-height:680px){
+ main:not(.sheet) #timeline .legend{margin-top:0}
+ #rangeResult{top:10px;bottom:auto}
+}

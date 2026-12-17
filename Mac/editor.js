@@ -30,6 +30,7 @@ function initEdits(saved){
  return false
 }
 function applyEdits(next,fromHistory=false){
+ if(!phone)$('rangeResult').hidden=true;
  const scroll=surface.scrollTop;
  if(!fromHistory){undoStack.push(corrections);redoStack=[]}
  corrections=next;sourceRows=corrections._rows||importedRows;

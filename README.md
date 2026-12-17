@@ -80,7 +80,9 @@ Corrections update the tab, suggested grips and text export. The waveform and ra
 
 ### Reanalyse a section on Mac
 
-Updates and playback reuse the saved tab. To check a suspect passage, mark a loop using **Loop A** and **Set B**, then click **Reanalyse…** on the tab card or choose **Edit → Reanalyse Tab**. Without a loop the app starts with the current time window. You can type exact seconds or select **Whole song**.
+Updates and playback reuse the saved tab. **Drag across empty strings or the time ruler** to highlight a passage. Hold Shift to start on an existing fret. In Just tabs you can drag across rows. Choose a detection method and click **Reanalyse selection** to apply the result immediately. The curved Undo and Redo arrows reverse or restore the entire change. Escape clears the highlight.
+
+For a preview before applying, choose **Edit → Reanalyse Tab** with the passage selected. Alternatively, clear the selection, mark a loop using **Loop A** and **Set B**, then click **Reanalyse…** on the tab card or choose **Edit → Reanalyse Tab**. Without a loop the app starts with the current time window. You can type exact seconds or select **Whole song**.
 
 - **Find quieter notes** lowers the onset threshold to 0.42. **Reduce extra notes** raises it to 0.62. **Standard detection** uses 0.52. These run Basic Pitch on the saved AAC guitar track, with context from adjacent audio. The original import used an uncompressed stem, so even standard settings may yield differences.
 - **Rethink string positions** reuses the original pitch events with audio-only fingering. **Restore session baseline** returns to the saved analysis.
