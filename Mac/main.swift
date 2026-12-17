@@ -28,6 +28,12 @@ class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigat
         file.addItem(withTitle:"Export Tab…",action:#selector(save),keyEquivalent:"s").target=self
         file.addItem(withTitle:"Close Window",action:#selector(NSWindow.performClose(_:)),keyEquivalent:"w")
         let edit=NSMenu(title:"Edit")
+        edit.addItem(withTitle:"Undo",action:#selector(undoTab),keyEquivalent:"z").target=self
+        let redo=edit.addItem(withTitle:"Redo",action:#selector(redoTab),keyEquivalent:"z")
+        redo.target=self
+        redo.keyEquivalentModifierMask=[.command,.shift]
+        edit.addItem(withTitle:"Chord Editor…",action:#selector(chordEditor),keyEquivalent:"").target=self
+        edit.addItem(.separator())
         for (title,key,action) in [("Cut","x","cut:"),("Copy","c","copy:"),("Paste","v","paste:"),("Select All","a","selectAll:")] {
             edit.addItem(withTitle:title,action:Selector(action),keyEquivalent:key)
         }
@@ -59,6 +65,9 @@ class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigat
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender:NSApplication)->Bool { true }
     func applicationWillTerminate(_ notification:Notification){ if worker?.isRunning == true { worker?.terminate() } }
+    @objc func undoTab(){ js("menuEdit('undo')") }
+    @objc func redoTab(){ js("menuEdit('redo')") }
+    @objc func chordEditor(){ js("menuEdit('chord')") }
     func js(_ line:String){
         web.evaluateJavaScript(line){ _,error in if let e=error { NSLog("%@",e.localizedDescription) } }
     }
@@ -208,7 +217,7 @@ class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigat
         case "portable":portable()
         case "select":if let id=body["id"] as? String {show(id)}
         case "folder":if let dir=current { NSWorkspace.shared.open(dir) }
-        case "track":if let dir=current { start("track",dir,encode(body)) }
+
         default:break
         }
     }

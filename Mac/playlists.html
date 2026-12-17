@@ -1,0 +1,7 @@
+<dialog id="listEditor"><form id="listForm"><h2 id="editorHeading">New playlist</h2>
+<label for="listName">Playlist name</label><input id="listName" required maxlength="70" placeholder="Songs to learn" autocomplete="off">
+<p>Choose the songs for this playlist.</p><div id="choices"></div>
+<div class="flex between"><button type="button" id="removeList" onclick="removePlaylist()">Delete playlist</button>
+<button type="button" onclick="$('listEditor').close()">Cancel</button><button class="primary" id="saveList">Save playlist</button></div></form></dialog>
+<dialog id="deleteConfirm"><h2>Delete playlist?</h2><p>Your songs and analyses will stay in your library.</p><div class="flex"><button onclick="$('deleteConfirm').close()">Cancel</button><button onclick="deletePlaylist()">Delete playlist</button></div></dialog>
+<dialog id="assign"><h2>Add to playlists</h2><p id="assignTitle"></p><div id="membership"></div><div class="flex between"><button onclick="newFromSong()">＋ New playlist</button><button class="primary" onclick="saveMembership()">Done</button></div></dialog>

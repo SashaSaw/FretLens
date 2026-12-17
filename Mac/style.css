@@ -1,7 +1,6 @@
 :root{--bg:#0e1014;--panel:#191c22;--dim:#a4acba;--line:#2c313b}
 body{background:radial-gradient(ellipse at 35% -30%,#1d2631,transparent 60%),var(--bg);min-height:100vh}
 main{padding:16px 22px}header{padding:0 0 16px}header strong{letter-spacing:-.7px;font-size:21px}
-header select{font-weight:500;background:transparent;border:none;border-left:1px solid #3d4650;border-radius:0;margin-left:4px}
 button,select{font-weight:500;background:#262b34;border-color:#353c47}button{transition:background .12s}
 .top,.practice{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 section{border-radius:16px;box-shadow:0 6px 18px #0002}
@@ -81,8 +80,6 @@ aside .title small,.eyebrow{letter-spacing:1.5px;font-weight:650;font-size:10px}
 header #lib{min-width:80px}header{gap:8px}#score{overscroll-behavior:contain}
 
 /* The board's top string is 31px into its canvas. Both grids start at 58px. */
-#reading{display:flex;gap:14px;align-items:center;margin:0 0 12px}
-#reading .seg button{padding:7px 15px}
 .practice .title{height:32px;min-height:32px;margin:0 0 10px;white-space:nowrap}
 #timeline .title>div:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
 #score,#score.expanded{margin:0 0 9px;flex:none;height:188px;min-height:0}
@@ -98,11 +95,11 @@ header #lib{min-width:80px}header{gap:8px}#score{overscroll-behavior:contain}
 #cursor{z-index:2}
 #view{overflow-anchor:none}
 .fixed #cursor,.sheet #cursor{will-change:transform}
-.sheet .screen,.sheet .mixer,.sheet .grip,.sheet #detail,.sheet #trackButton,.sheet #axis,.sheet #inspect,.sheet #readHint{display:none}
+.sheet .screen,.sheet .mixer,.sheet .grip,.sheet #timeline #detail,.sheet #axis,.sheet #inspect{display:none}
 .sheet .top,.sheet .practice{display:block}
 .sheet .practice{margin-top:10px}
 .sheet #timeline{padding:10px 18px}
-.sheet #score{height:calc(100vh - 312px);min-height:320px}
+.sheet #score{height:calc(100vh - 252px);min-height:320px}
 .sheet #view{left:0;overflow-x:hidden;overflow-y:auto;scrollbar-gutter:stable}
 .sheet #tiles{will-change:auto}
 .sheet #tiles canvas{background:#15191f}
@@ -113,40 +110,28 @@ header #lib{min-width:80px}header{gap:8px}#score{overscroll-behavior:contain}
 .sheet #timeline .title{margin-bottom:5px}
 .sheet #timeline .legend{margin:4px 0}
 @media(max-width:1060px){#timeline .title>div:first-child{display:none}#timeline .title{justify-content:end}header strong,header svg{display:none}}
-.editActions{display:flex;gap:7px;margin-left:auto}
+
 #editDialog{width:470px}#editTime{width:98px}
 #frets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .editField{text-align:center}.editField input{width:100%;text-align:center;display:block;margin:8px 0;padding:9px 2px}
 .editField span{display:block;height:16px;color:var(--mint)}
 #deleteAttack{color:#ffafa4}
-@media(max-width:1070px){#readHint{display:none}}
+
 .grip .title{margin-bottom:0}
 .grip #board{margin-top:37px}
 #context{line-height:15px}
 #digits{white-space:normal;line-height:15px}
 @media(max-width:1020px){header button{font-size:12px;padding:7px 8px}}
 
-/* Inline tab editing */
-#view{-webkit-touch-callout:none;touch-action:pan-y;cursor:crosshair}
-#tiles .touchNote{display:block;position:absolute;z-index:1;pointer-events:auto;touch-action:none;width:20px;height:20px}
-#dropFret,#dropTime,#inlineFret{position:fixed;z-index:10;text-align:center;box-shadow:0 3px 12px #0008}
-#dropFret,#inlineFret{transform:translate(-50%,-50%);background:#99f5d5;color:#09251c;border-radius:6px;font:700 15px ui-monospace,monospace}
-#dropFret{pointer-events:none;width:22px;line-height:22px}
-#dropFret.blocked{background:#ffab97;color:#4e1000}
-#dropTime{pointer-events:none;transform:translateX(-50%);background:#2a4141;color:#dffbf2;border-radius:6px;padding:5px 8px;font:12px ui-monospace,monospace}
-#inlineFret{width:39px;height:27px;border:1px solid white;outline:none;padding:0;cursor:text;user-select:text}
-#inlineFret::placeholder{color:#477369}
-#fretWheel{width:min(375px,96vw);padding:16px}
-#wheelTitle{font-size:14px;letter-spacing:0}
-#wheelRemove{color:#ffb3a5}
-#wheelPitch{color:var(--mint)}
-.wheelWrap{position:relative;margin:12px auto}
-.wheelWrap:before{content:'';position:absolute;inset:84px 0;pointer-events:none;background:#74e2b921;border-block:1px solid #79e4bd66;border-radius:8px}
-#numberWheel{height:210px;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;padding-block:84px;mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent);touch-action:pan-y}
-#numberWheel button{width:100%;display:block;height:42px;scroll-snap-align:center;padding:0;background:none;border:none;font:500 22px ui-monospace,monospace;color:#aeb8bf}
-#numberWheel .picked{font-size:28px;color:var(--mint);font-weight:700}
-@media(max-height:400px){#numberWheel{height:126px;padding-block:42px}.wheelWrap:before{inset:42px 0}}
-
-#fretWheel .between{justify-content:space-between}
-#fretWheel button{touch-action:manipulation}
-#numberWheel button{touch-action:pan-y}
+@EDITCSS@
+header #lib{font-size:15px;letter-spacing:-.25px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin:0 auto 0 5px}
+#timeline .icon{height:34px;width:34px;display:grid;place-items:center;padding:0!important}
+#timeline #zoom{appearance:none;height:34px;background:#25292e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='white' fill='none'/%3E%3C/svg%3E") no-repeat right 9px center;padding-right:27px}
+#timeline .flex{gap:6px}
+#timeline .seg{height:34px}
+#timeline .legend{margin-top:auto}
+#detail{background:transparent;border:0;color:var(--dim)}
+#detail:hover{background:#30363d;color:white}
+#detail[aria-expanded=true] svg{transform:rotate(180deg)}
+@media(max-width:1250px){#coverage,#counts{display:none}#detail{margin-left:auto}}
+@VOICING@

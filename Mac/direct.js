@@ -50,11 +50,10 @@ function commitCell(cell,fret,from=null){
  if(!cell||cell.ms==null||!Number.isInteger(fret)||fret< -1||fret>22)return false;
  if(from&&(sameCell(cell,from)||cell.fret>=0))return false;
  if(!from&&cell.fret===fret)return false;
- const next={...corrections},scroll=surface.scrollTop;
+ const next={...corrections};
  if(from)changeCell(next,from,-1);
  changeCell(next,cell,fret);
  applyEdits(next);
- if(layout==='sheet')surface.scrollTop=scroll;
  return true
 }
 function cancelTap(){
@@ -143,6 +142,7 @@ function skipTo(t,resume){
  seek(t);if(resume&&v.paused)v.play().catch(()=>{})
 }
 surface.onpointerdown=e=>{
+ if(e.target?.closest?.('.voicing'))return;
  if(e.isPrimary===false||e.button!==0||!d)return;
  if(fieldTarget)finishTyping(false);
  if(scrub)finishScrub(false);
@@ -167,6 +167,7 @@ surface.onpointerdown=e=>{
 surface.onpointermove=e=>{
  const g=gesture;
  if(!g){
+  if(e.target?.closest?.(".voicing")){hideTarget();return}
   if(!fieldTarget&&e.pointerType==='mouse'&&v.paused&&!scrub){
    const cell=locate(e);
    if(cell?.fret===-1)preview(cell,'+');else hideTarget()

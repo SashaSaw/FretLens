@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; img-src data:">
+<title>FretLens</title><style>@STYLE@</style>
+<body>
+<input id="pickFile" type="file" hidden>
+@EDITING@
+@PLAYLISTS@
+<div id="home" hidden>
+ <div class="shelf">
+  <div class="flex top"><b class="brand"><i data-icon="mark"></i> FretLens</b><button class="import" onclick="send('import')"><i data-icon="add"></i> Import</button></div>
+  <div class="flex between"><h1 id="heading"></h1><button id="manage"></button></div>
+  <label class="search"><i data-icon="search"></i><input id="find" type="search" placeholder="Search songs" oninput="renderLibrary()"></label>
+  <div id="spotlight"></div>
+  <div id="sections" class="flex between"><h2 id="sectionName"></h2><button onclick="selectPage('all')">See all</button></div>
+  <div id="cards"></div>
+ </div>
+ <nav><button onclick="selectPage('home')"><i data-icon="home"></i>Home</button><button onclick="selectPage('all')"><i data-icon="library"></i>Songs</button><button onclick="selectPage('lists')"><i data-icon="list"></i>Playlists</button></nav>
+</div>
+<main hidden>
+ <header class="flex">
+  <button data-icon="back" aria-label="Back to library" onclick="goHome()"></button>
+  <div class="song"><b id="lib"></b><small id="artist"></small></div>
+  <button data-icon="settings" aria-label="Score settings" onclick="$('settings').showModal()"></button>
+ </header>
+ <div class="flex toolbar">
+  <button onclick="$('tracks').showModal()" class="mix"><i data-icon="levels"></i><span id="mixName"></span><i data-icon="down"></i></button>
+  <button id="undo" data-icon="undo" aria-label="Undo" onclick="undoEdit()"></button>
+  <button id="redo" data-icon="redo" aria-label="Redo" onclick="redoEdit()"></button>
+ </div>
+ <div id="workspace">
+  <div id="score"><canvas id="axis"></canvas><div id="view"><div id="tiles"></div><div id="cursor"></div></div></div>
+  <div class="grip"><div class="flex between"><strong id="chord"></strong><small id="kind"></small></div><canvas id="board"></canvas><div id="notes"></div><div id="digits"></div><div id="context"></div></div>
+ </div>
+ <footer>
+  <div class="scrub"><canvas id="wavemix"></canvas><i id="needle"></i></div>
+  <div class="times flex between"><span id="time">0:00</span><span id="duration"></span></div>
+  <div class="flex controls">
+   <select id="speed" aria-label="Speed" onchange="v.playbackRate=+this.value"><option value="1">1×</option><option value=".85">0.85×</option><option value=".75">0.75×</option><option value=".5">0.5×</option><option value=".25">0.25×</option></select>
+   <button data-icon="prev" aria-label="Previous note" onclick="step(-1)"></button>
+   <button id="play" data-icon="play" aria-label="Play or pause" onclick="toggle()"></button>
+   <button data-icon="next" aria-label="Next note" onclick="step(1)"></button>
+   <button id="loop" onclick="loop()">Loop A</button>
+  </div>
+ </footer>
+</main>
+<dialog id="settings"><button class="close" onclick="$('settings').close()">Done</button>
+ <h2>Score</h2>
+ <div class="modes"><button id="sheet" onclick="setLayout('sheet')">Full page</button><button id="fixed" onclick="setLayout('fixed')">Fixed row</button><button id="flow" onclick="setLayout('flow')">Scrolling</button></div>
+ <label class="flex between">Time per row<select id="zoom"><option value="2">2 sec</option><option value="3">3 sec</option><option value="6">6 sec</option><option value="12">12 sec</option></select></label>
+ <p>Tap a chord name on the full page to see its fingering. Choose a single row to follow the fretting hand.</p>
+ <p>Tap a string to add a fret. Hold a number to change it, or drag it to move it.</p>
+ <small id="counts"></small>
+</dialog>
+<dialog id="tracks"><button class="close" onclick="$('tracks').close()">Done</button><h2>Practice mix</h2>
+ <button onclick="switchAudio(0)">Original<small>Hear the full recording</small></button>
+ <button onclick="switchAudio(1)">Guitar only<small>Listen closely to the part</small></button>
+ <button onclick="switchAudio(2)">No guitar<small>Play along with the backing track</small></button>
+</dialog>
+<dialog id="error"><h2>FretLens</h2><p id="problem"></p><button onclick="$('error').close()">Close</button></dialog>
+<div hidden><video id="video" playsinline preload="auto"></video><canvas id="frame"></canvas><span id="coverage"></span><span id="inspect"></span></div>
+<script>
+@SHAPES@
+@APP@
+</script></body></html>

@@ -1,7 +1,8 @@
-const $=id=>document.getElementById(id),v=$('video'),send=(op,obj={})=>window.webkit.messageHandlers.studio.postMessage({op,...obj});
+const $=id=>document.getElementById(id),v=$('video'),phone=!!$('pickFile')&&typeof phoneMessage==='function',
+ send=(op,obj={})=>phone?phoneMessage(op,obj):window.webkit.messageHandlers.studio.postMessage({op,...obj});
 const mint='#79e4bd',gold='#ffc082',dim='#a8b1b9',white='#eef4f5';
 @MIX@
-let d,id,idx=-2,start=0,span=9,A=null,B=null,points=[],last=-1;
+let d,id,idx=-2,start=0,span=9,A=null,B=null,last=-1;
 function busy(s){
  if(!s){$('progress').close();return}
  v.pause();$('stage').textContent=s;if(!$('progress').open)$('progress').showModal()
@@ -12,18 +13,18 @@ function load(list,folder,data,cache,saved){
  $('home').hidden=true;document.querySelector('main').hidden=false;
  window.scrollTo(0,0);
  finishScrub(false);$('workspace').hidden=false;v.pause();d=data;id=folder;idx=-2;last=-1;
- $('lib').replaceChildren(...list.map(x=>new Option(x.title,x.id,false,x.id===id)));
+ $('lib').textContent=list.find(x=>x.id===id)?.title||data.title||'Untitled';
  if(initEdits(saved)){send("edits",{id,changes:corrections,tab:tabText(d.rows),guide:guide(d.rows)})}
  else if(cache){d.rows=cache.rows}
  else{interpret(d.rows);send('cache',{id,data:JSON.stringify({rows:d.rows})})}
  send('guide',{text:guide(d.rows)});
  $('frame').width=1;
  onSongOpened(id);
- v.src=id+'/video.mp4';v.playbackRate=+$('speed').value;
+ v.src=phone?media[0]:id+'/video.mp4';v.playbackRate=+$('speed').value;
  makeMixer();clearLoop();buildIndex();prepareGrips();
- $('duration').textContent='/ '+clock(d.duration);
+ $('duration').textContent=(phone?'':'/ ')+clock(d.duration);
  $('counts').textContent=d.events.length+' detections · '+d.rows.length+' attacks';
- $('coverage').textContent=d.visual.length?d.rows.filter(r=>r.hand!=null).length+' attacks with a hand estimate':'No hand calibration yet';
+ $('coverage').textContent=d.visual.length?d.rows.filter(r=>r.hand!=null).length+' attacks with a hand estimate':'';
  if(!d.rows.length)failure('No guitar notes passed the detection threshold. You can still listen to the stems and inspect video motion.');
  setLayout(state.layout||'flow',false)
 }
@@ -53,18 +54,18 @@ const fields=['kind','chord','notes','digits','context'];
 function prepareGrips(){
  const lookup=new Map();
  grips=[null,...d.rows].map(r=>{
-  const key=JSON.stringify([r?.frets,r?.grip,r?.near?.grip,r?.reviewed,r?.edited]);
+  const key=JSON.stringify([r?.frets,r?.grip,r?.near?.grip,r?.chord,r?.suggestion,r?.ringing,r?.reviewed,r?.edited]);
   if(!lookup.has(key)){
    const image=document.createElement('canvas');
-   image.width=600;image.height=308;
-   const c=image.getContext('2d');c.scale(2,2);c.textBaseline='middle';c.textAlign='center';c.font='11px -apple-system';
+   const scale=phone?1:2;image.width=300*scale;image.height=154*scale;
+   const c=image.getContext('2d');c.scale(scale,scale);c.textBaseline='middle';c.textAlign='center';c.font='11px -apple-system';
    const labels=Object.fromEntries(fields.map(k=>[k,{textContent:''}]));
    renderGrip(r,c,300,154,k=>labels[k]);
    lookup.set(key,{image,labels})
   }
   return lookup.get(key)
  });
- const board=$('board');board.width=600;board.height=308;boardContext=board.getContext('2d')
+ const board=$('board');board.width=grips[0].image.width;board.height=grips[0].image.height;boardContext=board.getContext('2d')
 }
 function grip(i){
  const g=grips[i+1];
@@ -77,7 +78,7 @@ function renderGrip(r,c,w,h,$){
   $('chord').textContent=d.rows.length?'Ready to play':'No notes';
   $('notes').textContent=d.rows.length?'Next attack at '+d.rows[0].time+' s':'';
   $('digits').textContent='1 index · 2 middle · 3 ring · 4 little';
-  $('context').textContent='Use the arrow keys to step through the tab.';return
+  $('context').textContent=phone?'Step forward to see the first grip.':'Use the arrow keys to step through the tab.';return
  }
  const q=r.near||r,frets=q.grip,s=q.suggestion;
  $('chord').textContent=q.chord||(r.pitches.length===1?pitch(r.pitches[0]):'Partial shape');
@@ -108,7 +109,7 @@ function renderGrip(r,c,w,h,$){
 @SCRUB@
 @SCORE@
 function paintFrame(){
- if(v.readyState<2||!v.videoWidth)return;
+ if(phone||v.readyState<2||!v.videoWidth)return;
  const el=$('frame');
  if(el.width!==v.videoWidth||el.height!==v.videoHeight){el.width=v.videoWidth;el.height=v.videoHeight}
  el.getContext('2d').drawImage(v,0,0)
@@ -119,24 +120,6 @@ v.addEventListener('playing',()=>{$('frame').hidden=true});
 v.addEventListener('pause',()=>{paintFrame();$('frame').hidden=false});
 function animate(){requestAnimationFrame(animate);if(d&&!v.paused)draw()}
 v.addEventListener('seeked',()=>draw(true));v.addEventListener('pause',()=>draw(true));
-function calibrate(){
- v.pause();if(!v.videoWidth)return failure('Wait for the video to load.');
- $('setup').showModal();resetPoints()
-}
-function resetPoints(){points=[];photo()}
-function photo(){
- const c=$('photo');c.width=v.videoWidth;c.height=v.videoHeight;
- let g=c.getContext('2d');g.drawImage(v,0,0,c.width,c.height);
- points.forEach(([x,y],i)=>{dot(g,x*c.width,y*c.height,7,i===3?gold:mint);dot(g,x*c.width,y*c.height,2,'#151515')});
- $('instruction').textContent=['1 · Body detail','2 · Lower fret','3 · Higher fret','4 · Finger colour','Ready'][points.length];
- $('track').disabled=points.length!==4
-}
-$('photo').onclick=e=>{if(points.length<4){points.push([e.offsetX/e.target.clientWidth,e.offsetY/e.target.clientHeight]);photo()}};
-function applyTrack(){
- const frets=[+$('low').value,+$('high').value];
- if(frets[0]>=frets[1]||frets[0]<0||frets[1]>24||!frets.every(Number.isInteger))return failure('Enter two ascending fret numbers from 0 to 24.');
- $('setup').close();send('track',{time:v.currentTime,points,frets})
-}
 @LIBRARY@
 @EDITOR@
 @DIRECT@

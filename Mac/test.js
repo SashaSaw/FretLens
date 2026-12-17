@@ -6,7 +6,7 @@ function el(){
  return {style:{},clientWidth:780,clientHeight:230,hidden:false,children:[],append(){},classList:{toggle(){},remove(){},add(){}},addEventListener(){},replaceChildren(){},setAttribute(){},getContext(){return context},animate(){return {pause(){},play(){},cancel(){}}},pause(){},paused:true,currentTime:0,nextElementSibling:{style:{}},value:'6'}
 }
 const elements={},messages=[];
-const env={console,Option:class{},requestAnimationFrame(){},ResizeObserver:class{observe(){}},document:{getElementById(id){return elements[id]??=el()},createElement:el,querySelector:el},window:{scrollTo(){},addEventListener(){},webkit:{messageHandlers:{studio:{postMessage(o){messages.push(o)}}}}},devicePixelRatio:2,assert};
+const env={console,Option:class{},requestAnimationFrame(){},ResizeObserver:class{observe(){}},document:{body:el(),getElementById(id){return elements[id]??=el()},createElement:el,querySelector:el},window:{scrollTo(){},addEventListener(){},webkit:{messageHandlers:{studio:{postMessage(o){messages.push(o)}}}}},devicePixelRatio:2,assert};
 vm.createContext(env);
 vm.runInContext(code,env);
 const rows=Array.from({length:385},(_,i)=>({
@@ -52,18 +52,32 @@ assert.equal(cellAt(500,4),8);
 const occupied=tabPoint(padX+run*.5/span,80,0,0);
 assert(!commitCell(occupied,12,target));
 undoEdit();assert.equal(cellAt(500,5),-1);assert.equal(cellAt(250,4),12);
-undoEdit();assert.equal(cellAt(250,4),-1);
+redoEdit();assert.equal(cellAt(500,5),12);assert($('redo').disabled);
+undoEdit();undoEdit();assert.equal(cellAt(250,4),-1);
 setLayout('sheet');
 const sheetCell=tabPoint(padX+run*.5/span,58+21*5,2*rowHeight,0);
 assert.equal(sheetCell.ms,12500);assert.equal(sheetCell.string,0);
 assert.equal(sheetCell.fret,8);
-assert(commitCell(sheetCell,10));assert.equal(cellAt(12500,0),10);
+assert(commitCell(sheetCell,10));assert($('redo').disabled);assert.equal(cellAt(12500,0),10);
 assert(commitCell({...sheetCell,fret:10},-1));assert.equal(cellAt(12500,0),-1);
 undoEdit();undoEdit();assert.equal(cellAt(12500,0),8);
 assert(!commitCell(sheetCell,23));
 setLayout('flow');
 `,env);
 console.log('Inline grid, chord snapping, drag, conflict, undo and all three layouts OK');
+vm.runInContext(`
+const savedRows=d.rows;
+const variants=[[3,2,0,0,0,3],[3,5,5,4,3,3]];
+const rowsForTest=variants.map((frets,i)=>({time:i*3,frets,detections:[]}));
+interpret(rowsForTest);
+assert.equal(rowsForTest[0].chord,rowsForTest[1].chord);
+d.rows=rowsForTest;prepareGrips();
+assert.notEqual(grips[1].image,grips[2].image);
+assert(grips[1].labels.context.textContent.includes('3  2  0  0  0  3'));
+assert(grips[2].labels.context.textContent.includes('3  5  5  4  3  3'));
+d.rows=savedRows;prepareGrips();
+`,env);
+console.log('Same chord name retains distinct performance grips');
 const before=calls;
 vm.runInContext(`
 for(const name of ['renderGrip','describe','indexAt','tile','waveforms','interpret','buildIndex','prepareGrips','harmony','fingering']){

@@ -1,0 +1,8 @@
+<output id="dropFret" hidden></output><output id="dropTime" hidden></output>
+<input id="inlineFret" aria-label="Fret number, 0 to 22" type="text" inputmode="numeric" maxlength="2" placeholder="0" autocomplete="off" hidden>
+<dialog id="fretWheel">
+<div class="flex between"><button onclick="closeCell()">Cancel</button><strong id="wheelTitle"></strong><button class="primary" onclick="closeCell(wheelFret())">Done</button></div>
+<div class="wheelWrap"><div id="numberWheel" aria-label="Choose fret"></div></div>
+<div class="flex between"><b id="wheelPitch"></b><button id="wheelRemove" onclick="closeCell(-1)">Remove note</button></div>
+</dialog>
+<output id="scrubPosition" hidden></output>

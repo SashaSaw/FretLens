@@ -7,7 +7,7 @@ function setLayout(value,save=true){
   $(key).classList.toggle('chosen',layout===key);
   $(key).setAttribute('aria-pressed',layout===key)
  }
- $('readHint').textContent='Click a string to add · Double-click a fret to edit · Drag to move';
+
  $('score').classList.toggle('expanded',panel&&layout!=='sheet');
  resetScore()
 }
@@ -57,10 +57,11 @@ function waveforms(){
  }
 }
 function details(){
- panel=!panel;$('detail').textContent=panel?'Hide pitches':'Show pitches';
+ panel=!panel;$('detail').setAttribute('aria-expanded',panel);
  $('score').classList.toggle('expanded',panel);resetScore()
 }
 function resetScore(){
+ hideVoicing();
  if(!d)return;
  playhead?.cancel();
  for(const el of tiles.values()){el.width=0;el.height=0}
@@ -82,7 +83,7 @@ function resetScore(){
   const [c,w,h]=ctx('axis');
   c.font='600 13px ui-monospace,monospace';
   for(let j=0;j<6;j++)text(c,'eBGDAE'[j],w/2,58+j*22,white);
-  if(panel){c.font='10px -apple-system';text(c,'Hand',w/2,h-116);text(c,'Move',w/2,h-99);for(let n=48;n<=84;n+=12)text(c,pitch(n),w/2,h-7-(n-40)*1.7)}
+  if(panel){c.font='10px -apple-system';if(d.visual.some(p=>p[1]!=null))text(c,'Hand',w/2,h-116);text(c,'Move',w/2,h-99);for(let n=48;n<=84;n+=12)text(c,pitch(n),w/2,h-7-(n-40)*1.7)}
  }
  for(let n=flow?-1:0;n<rowCount+(flow?1:0);n++)tile(n);
  const move=x=>({transform:'translate3d('+x+'px,0,0)'});
@@ -93,7 +94,7 @@ function resetScore(){
 }
 function tile(n){
  const height=rowHeight, sheet=layout==='sheet',flow=layout==='flow';
- const el=document.createElement('canvas'),scale=Math.max(1,Math.min(2,devicePixelRatio,Math.floor(Math.sqrt(48000000/(width*height*(2+d.duration/span))))));
+ const el=document.createElement('canvas'),scale=Math.max(1,Math.min(2,devicePixelRatio,Math.floor(Math.sqrt((phone?14000000:48000000)/(width*height*(2+d.duration/span))))));
  el.width=width*scale;el.height=height*scale;
  el.style.cssText='width:'+width+'px;height:'+height+'px;left:'+(sheet?0:n*width)+'px;top:'+(sheet?n*height:0)+'px';
  const c=el.getContext('2d');c.scale(scale,scale);c.textAlign='center';c.textBaseline='middle';c.font='11px ui-monospace,monospace';
@@ -126,7 +127,12 @@ function tile(n){
   const r=d.rows[j];if(r.time>b+1)break;
   if(!flow&&(r.time<a||r.time>=b))continue;
   const X=x(r.time);
-  if(r.chord&&X-previous>88){c.font='600 12px -apple-system';text(c,r.chord,flow?X:Math.max(34,Math.min(width-34,X)),33,mint);previous=X}
+  if(r.chord&&X-previous>88){
+   const center=flow?X:Math.max(34,Math.min(width-34,X));
+   if(sheet)voicingLabel(j,center,n*height+33);
+   else{c.font='600 12px -apple-system';text(c,r.chord,center,33,mint)}
+   previous=X
+  }
   c.font='600 14px ui-monospace,monospace';
   r.frets.forEach((f,i)=>{
    if(f<0)return;
@@ -152,7 +158,7 @@ function align(){
 }
 for(const event of ['playing','seeked','pause','ratechange','ended'])v.addEventListener(event,align);
 for(const event of ['waiting','seeking'])v.addEventListener(event,()=>playhead?.pause());
-document.querySelector('.screen').onclick=toggle;
+if(!phone)document.querySelector('.screen').onclick=toggle;
 function draw(force=false){
  if(!d||!width||!playhead)return;
  const t=scrub?.at??v.currentTime;
@@ -173,10 +179,38 @@ function describe(t){
  const r=d.rows[i],sample=d.visual[Math.floor(t*6)];
  const line=[...new Map((buckets[Math.floor(t)]||[]).filter(e=>e[0]<=t+.01&&e[3]>t).map(e=>[e[1],e])).values()].map(e=>pitch(e[1])+' '+(440*2**((e[1]-69)/12)).toFixed(1)+' Hz ('+e[2].toFixed(2)+')');
  const shape=f=>f.map(v=>v<0?'×':v).join(' ');
- return t.toFixed(1)+' s  ·  '+(sample?'Camera '+sample[2].toFixed(2)+' · ':'')+(sample?.[1]!=null?'Hand ≈ fret '+sample[1]:'No hand reading')+
+ return t.toFixed(1)+' s  ·  '+(sample?'Camera '+sample[2].toFixed(2)+' · ':'')+(sample?.[1]!=null?'Hand ≈ fret '+sample[1]:'')+
  (r?'  ·  Tab '+shape(r.frets)+(r.audioFrets&&shape(r.audioFrets)!==shape(r.frets)?'  ·  Audio estimate '+shape(r.audioFrets):'')+(r.reviewed?'  ·  Reviewed':''):'')+
  '  |  Pitch centres (onset score)  '+(line.join('  ')||'—')
 }
 $('zoom').onchange=resetScore;
 new ResizeObserver(()=>{if(d&&($('view').clientWidth!==width||$('view').clientHeight!==height))resetScore()}).observe($('view'));
 window.onresize=resetScore;
+
+// Each label points to its own cached grip, even when two chords share a name.
+const popover=element('div','voicingCard');
+popover.hidden=true;
+document.body.append(popover);
+function hideVoicing(){popover.hidden=true}
+function voicingLabel(index,x,y){
+ const row=d.rows[index],button=element('button','voicing',row.chord);
+ button.style.cssText='left:'+x+'px;top:'+y+'px';
+ button.setAttribute('aria-label',row.chord+' fingering at '+row.time+' seconds');
+ function show(){
+  const g=grips[index+1],board=document.createElement('canvas');
+  board.width=g.image.width;board.height=g.image.height;
+  board.getContext('2d').drawImage(g.image,0,0);
+  popover.replaceChildren(element('strong','',row.chord+'  ·  '+row.time.toFixed(2)+' s'),board,
+   element('div','',g.labels.digits.textContent),element('div','',g.labels.context.textContent));
+  popover.hidden=false;
+  const r=button.getBoundingClientRect(),h=popover.offsetHeight;
+  popover.style.left=Math.max(8,Math.min(innerWidth-popover.offsetWidth-8,r.left+r.width/2-popover.offsetWidth/2))+'px';
+  popover.style.top=Math.max(8,r.bottom+h+16<innerHeight?r.bottom+8:r.top-h-8)+'px'
+ }
+ button.onpointerenter=e=>{if(e.pointerType==='mouse')show()};
+ button.onpointerleave=e=>{if(e.pointerType==='mouse')hideVoicing()};
+ button.onfocus=button.onclick=show;button.onblur=hideVoicing;
+ $('tiles').append(button)
+}
+window.addEventListener('scroll',hideVoicing,true);
+window.addEventListener('pointerdown',hideVoicing,true);

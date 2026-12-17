@@ -1,0 +1,5 @@
+#tiles .voicing{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;z-index:1;padding:0 7px;height:24px;border:0;background:none;font:650 13px -apple-system,sans-serif;color:var(--mint);cursor:pointer}
+#tiles .voicing:hover,#tiles .voicing:focus-visible{background:#28463e}
+.voicingCard{position:fixed;z-index:40;pointer-events:none;padding:14px;width:min(332px,95vw);border-radius:17px;background:#20262e;border:1px solid #45525a;box-shadow:0 12px 40px #0009;font-size:12px;line-height:1.55;color:#bdc6d0}
+.voicingCard strong{font-size:16px;color:var(--mint)}
+.voicingCard canvas{display:block;width:100%;margin:6px 0}

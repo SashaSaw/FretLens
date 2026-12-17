@@ -1,5 +1,5 @@
 // A null shape suppresses a detected attack. All other keys are exact milliseconds.
-let sourceRows=[],corrections={},undoStack=[];
+let sourceRows=[],corrections={},undoStack=[],redoStack=[];
 const rawRow=({time,frets,hand,detections,audioFrets,reviewed})=>({time,frets,hand,detections,audioFrets,reviewed});
 function overlay(rows,changes){
  const map=new Map(rows.map(r=>[Math.round(r.time*1000),rawRow(r)]));
@@ -22,24 +22,46 @@ function tabText(rows){
  return lines.join('\n')
 }
 function initEdits(saved){
- sourceRows=d.rows.map(rawRow);corrections=saved||{};undoStack=[];
- $('undo').disabled=true;
+ sourceRows=d.rows.map(rawRow);corrections=saved||{};undoStack=[];redoStack=[];
+ updateHistory();
  if(Object.keys(corrections).length){d.rows=overlay(sourceRows,corrections);interpret(d.rows);return true}
  return false
 }
-function applyEdits(next,undo=false){
- if(!undo)undoStack.push(corrections);
+function applyEdits(next,fromHistory=false){
+ const scroll=surface.scrollTop;
+ if(!fromHistory){undoStack.push(corrections);redoStack=[]}
  corrections=next;
- $('undo').disabled=!undoStack.length;
+ updateHistory();
  d.rows=overlay(sourceRows,corrections);
  interpret(d.rows);
  send('edits',{id,changes:corrections,tab:tabText(d.rows),guide:guide(d.rows)});
  $('counts').textContent=d.events.length+' detections · '+d.rows.length+' attacks';
- $('coverage').textContent=d.visual.length?d.rows.filter(r=>r.hand!=null).length+' attacks with a hand estimate':'No hand calibration yet';
- buildIndex();prepareGrips();resetScore()
+ $('coverage').textContent=d.visual.length?d.rows.filter(r=>r.hand!=null).length+' attacks with a hand estimate':'';
+ buildIndex();prepareGrips();resetScore();
+ if(layout==='sheet')surface.scrollTop=scroll
+}
+function updateHistory(){
+ $('undo').disabled=!undoStack.length;
+ $('redo').disabled=!redoStack.length
+}
+function redoEdit(){
+ if(!redoStack.length)return;
+ undoStack.push(corrections);
+ v.pause();applyEdits(redoStack.pop(),true)
+}
+function menuEdit(command){
+ if(document.activeElement.matches('input,textarea')){
+  if(command!=='chord')document.execCommand(command);
+  return
+ }
+ if(!d||document.querySelector('dialog[open]'))return;
+ if(command==='chord')openEditor();
+ else if(command==='undo')undoEdit();
+ else redoEdit()
 }
 function undoEdit(){
  if(!undoStack.length)return;
+ redoStack.push(corrections);
  v.pause();applyEdits(undoStack.pop(),true)
 }
 function editorFields(){
@@ -82,5 +104,5 @@ function commitEdit(drop=false){
  else next[ms]=drop?null:frets;
  $('editDialog').close();seek(ms/1000);applyEdits(next)
 }
-$('editForm').onsubmit=e=>{e.preventDefault();commitEdit()};
-$('editTime').onchange=editorFields;
+if($('editForm'))$('editForm').onsubmit=e=>{e.preventDefault();commitEdit()};
+if($('editTime'))$('editTime').onchange=editorFields;

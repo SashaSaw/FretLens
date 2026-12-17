@@ -63,6 +63,11 @@ public final class MainActivity extends Activity {
             picker=null;
         }
     }
+    @Override public void onBackPressed(){
+        browser.evaluateJavascript("phoneBack()",result->{
+            if(!"true".equals(result))super.onBackPressed();
+        });
+    }
     @Override protected void onPause(){browser.evaluateJavascript("document.querySelector('video').pause()",null);super.onPause();}
     @Override protected void onDestroy(){browser.destroy();super.onDestroy();}
 }

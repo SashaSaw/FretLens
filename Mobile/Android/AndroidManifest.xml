@@ -1,6 +1,6 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.fretlens.practice" android:versionCode="2" android:versionName="1.1">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.fretlens.practice" android:versionCode="3" android:versionName="1.2">
   <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="36"/>
-  <application android:label="FretLens" android:allowBackup="false" android:theme="@android:style/Theme.Material.NoActionBar">
+  <application android:label="FretLens" android:enableOnBackInvokedCallback="false" android:allowBackup="false" android:theme="@android:style/Theme.Material.NoActionBar">
     <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize">
       <intent-filter>
         <action android:name="android.intent.action.MAIN"/>

@@ -9,14 +9,7 @@ section{border-radius:14px;background:var(--panel);border:1px solid var(--line);
 dialog{background:#1b1f22;border:1px solid #454a4e;border-radius:16px;color:inherit;max-width:min(92vw,980px);padding:22px}dialog::backdrop{background:#06080bd9}h2{margin:0 0 10px;font-size:19px}p{color:#c5ccd2;line-height:1.5}#photo{max-height:57vh;width:auto;max-width:100%;margin:10px auto;cursor:crosshair}input{width:62px}#problem{white-space:pre-wrap;user-select:text;overflow-wrap:anywhere}progress{width:100%;accent-color:var(--mint)}#progress{min-width:380px}
 @STYLE@
 </style>
-<output id="dropFret" hidden></output><output id="dropTime" hidden></output>
-<input id="inlineFret" aria-label="Fret number, 0 to 22" type="text" inputmode="numeric" maxlength="2" placeholder="0" autocomplete="off" hidden>
-<dialog id="fretWheel">
-<div class="flex between"><button onclick="closeCell()">Cancel</button><strong id="wheelTitle"></strong><button class="primary" onclick="closeCell(wheelFret())">Done</button></div>
-<div class="wheelWrap"><div id="numberWheel" aria-label="Choose fret"></div></div>
-<div class="flex between"><b id="wheelPitch"></b><button id="wheelRemove" onclick="closeCell(-1)">Remove note</button></div>
-</dialog>
-<output id="scrubPosition" hidden></output>
+@EDITING@
 <div id="home" hidden>
 <aside><div id="brand"></div>
 <button class="primary" onclick="send('import')">＋ &nbsp; Import video</button>
@@ -30,22 +23,11 @@ dialog{background:#1b1f22;border:1px solid #454a4e;border-radius:16px;color:inhe
 <div class="title" id="shelfTitle"><h2 id="sectionName">Recently opened</h2><div id="actions"></div></div>
 <div id="cards"></div><p id="noResults"></p>
 </div></div>
-<dialog id="listEditor"><form id="listForm"><h2 id="editorHeading">New playlist</h2>
-<label for="listName">Playlist name</label><input id="listName" required maxlength="70" placeholder="Songs to learn" autocomplete="off">
-<p>Choose the songs for this playlist.</p><div id="choices"></div>
-<div class="flex between"><button type="button" id="removeList" onclick="removePlaylist()">Delete playlist</button>
-<button type="button" onclick="$('listEditor').close()">Cancel</button><button class="primary" id="saveList">Save playlist</button></div></form></dialog>
-<dialog id="deleteConfirm"><h2>Delete playlist?</h2><p>Your songs and analyses will stay in your library.</p><div class="flex"><button onclick="$('deleteConfirm').close()">Cancel</button><button onclick="deletePlaylist()">Delete playlist</button></div></dialog>
-<dialog id="assign"><h2>Add to playlists</h2><p id="assignTitle"></p><div id="membership"></div><div class="flex between"><button onclick="newFromSong()">＋ New playlist</button><button class="primary" onclick="saveMembership()">Done</button></div></dialog>
+@PLAYLISTS@
 <main hidden>
 <header><button onclick="goHome()">‹ Library</button><svg width="33" height="33" viewBox="0 0 36 36"><rect width="36" height="36" fill="#79e4bd" rx="10"/><path stroke="#102d25" stroke-linecap="round" stroke-width="3" d="M7 16v5m5-11v16m6-20v24m6-19v14m5-10v6"/></svg>
-<strong>FretLens</strong><select id="lib" aria-label="Session library" onchange="openSong(this.value)"></select>
+<h1 id="lib"></h1>
 <button onclick="assignSong(id)">＋ Playlist</button><button onclick="send('folder')">Show files</button><button id="phoneExport" onclick="send('portable')">Send to phone</button><button onclick="send('save')">Export tab</button><button class="primary" onclick="send('import')">＋ Import video</button></header>
-<div id="reading"><div class="seg" aria-label="Tab layout">
-<button id="flow" onclick="setLayout('flow')">Scrolling</button>
-<button id="fixed" onclick="setLayout('fixed')">Fixed row</button>
-<button id="sheet" onclick="setLayout('sheet')">Just tabs</button></div>
-<small id="readHint">The tab moves under a fixed playhead.</small><div class="editActions"><button id="undo" disabled onclick="undoEdit()">Undo</button><button onclick="openEditor()">Chord editor</button></div></div>
 <div id="workspace">
 <div class="top">
 <section id="player"><div class="screen"><video id="video" playsinline preload="auto"></video><canvas id="frame" style="position:absolute;inset:0;height:100%;object-fit:contain;pointer-events:none"></canvas></div>
@@ -66,10 +48,14 @@ dialog{background:#1b1f22;border:1px solid #454a4e;border-radius:16px;color:inhe
 <canvas id="board" aria-label="Fretting hand"></canvas><div id="notes"></div><div id="digits"></div><div class="hint" id="context"></div></div>
 <div id="timeline" class="pad">
 <div class="title"><div>Tablature <small id="counts"></small></div>
-<div class="flex"><select id="zoom" aria-label="Timeline width"><option value="3">3 sec</option><option value="6" selected>6 sec</option><option value="12">12 sec</option></select>
-<button id="detail" onclick="details()">Show pitches</button><button id="trackButton" onclick="calibrate()">Track hand</button></div></div>
+<div class="flex"><div class="seg" aria-label="Tab layout">
+<button id="flow" onclick="setLayout('flow')">Scrolling</button>
+<button id="fixed" onclick="setLayout('fixed')">Fixed row</button>
+<button id="sheet" onclick="setLayout('sheet')">Just tabs</button></div>
+<select id="zoom" aria-label="Timeline width"><option value="3">3 sec</option><option value="6" selected>6 sec</option><option value="12">12 sec</option></select>
+<button class="icon" id="undo" title="Undo tab edit" aria-label="Undo tab edit" onclick="undoEdit()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 10l6 6M3 10h11a7 7 0 0 1 7 7v2"/></svg></button><button class="icon" id="redo" title="Redo tab edit" aria-label="Redo tab edit" onclick="redoEdit()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l6 6-6 6M21 10H10a7 7 0 0 0-7 7v2"/></svg></button></div></div>
 <div id="score"><canvas id="axis"></canvas><div id="view"><div id="tiles"></div><div id="cursor"></div></div></div>
-<div class="legend"><b>● Hand + audio</b><span>○ Audio only</span><b style="color:var(--mint)">● Edited</b><span id="coverage"></span></div>
+<div class="legend"><span>Click a string to add · Double-click to edit · Drag to move</span><span id="coverage"></span><button class="icon" id="detail" title="Toggle pitches" aria-label="Toggle pitches" onclick="details()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button></div>
 </div></section>
 <div id="inspect"></div></div>
 </main>
@@ -80,10 +66,6 @@ dialog{background:#1b1f22;border:1px solid #454a4e;border-radius:16px;color:inhe
 <p id="editHint"></p><div id="frets"></div>
 <p>High e first. Use 0 for open strings and 1–22 for fretted notes.</p>
 <div class="flex between"><button type="button" id="deleteAttack" onclick="commitEdit(true)">Remove attack</button><button type="button" onclick="$('editDialog').close()">Cancel</button><button class="primary">Save notes</button></div></form></dialog>
-<dialog id="setup"><h2>Map the fretboard</h2><p>Use a clear, steady shot. Click a fixed detail on the guitar body, then two known fret positions along the middle of the neck, then a finger touching the strings. Use the widest visible fret range.</p>
-<div class="flex">Lower fret <input id="low" type="number" min="0" max="23" value="3"> Higher fret <input id="high" type="number" min="1" max="24" value="12"> <b id="instruction"></b></div>
-<canvas id="photo"></canvas>
-<div class="flex between"><small>Rebuilds this session’s tab and keeps your saved note corrections.</small><button onclick="resetPoints()">Reset</button><button onclick="$('setup').close()">Cancel</button><button id="track" class="primary" onclick="applyTrack()">Track hand</button></div></dialog>
 <dialog id="progress"><h2 id="stage"></h2><progress></progress><p>Analysing locally on this Mac.</p><button onclick="send('cancel')">Cancel</button></dialog>
 <dialog id="error"><h2>FretLens</h2><p id="problem"></p><button onclick="$('error').close()">Close</button></dialog>
 <script>
