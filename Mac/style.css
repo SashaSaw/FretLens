@@ -135,3 +135,17 @@ header #lib{font-size:15px;letter-spacing:-.25px;overflow:hidden;white-space:now
 #detail[aria-expanded=true] svg{transform:rotate(180deg)}
 @media(max-width:1250px){#coverage,#counts{display:none}#detail{margin-left:auto}}
 @VOICING@
+#retry{margin-left:auto;white-space:nowrap;color:var(--mint);background:transparent;border:0;font-size:12px}
+#retry:hover{background:#283536}
+#timeline .legend #detail{margin-left:0}
+#review{width:565px;max-height:90vh}
+#review h2{margin-bottom:20px}
+#review input{width:100px}
+#review select{margin:16px 0 0 8px}
+#review .hint{margin:16px 0}
+#difference{display:grid;grid-template-columns:1fr 2fr 2fr;max-height:30vh;overflow:auto;background:#111519;border-radius:10px;margin-top:10px;font:12px ui-monospace,monospace}
+#difference[hidden]{display:none}
+#difference>*{padding:8px;border-bottom:1px solid var(--line)}
+#difference b{position:sticky;top:0;background:#293038}
+#difference span:nth-child(3n){color:var(--mint)}
+@media(max-width:1320px){#timeline #coverage{display:none}}

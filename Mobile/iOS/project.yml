@@ -16,7 +16,10 @@ targets:
       INFOPLIST_KEY_UILaunchScreen_Generation: YES
       INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
       INFOPLIST_KEY_UIUserInterfaceStyle: Dark
+      INFOPLIST_KEY_NSCameraUsageDescription: Record a guitar video to turn into a tab on this device.
+      INFOPLIST_KEY_NSMicrophoneUsageDescription: Include guitar audio when recording a video.
+      INFOPLIST_KEY_NSPhotoLibraryUsageDescription: Choose a guitar performance to analyse on this device.
       SWIFT_VERSION: "5.0"
       TARGETED_DEVICE_FAMILY: "1,2"
-      MARKETING_VERSION: "1.2"
-      CURRENT_PROJECT_VERSION: 3
+      MARKETING_VERSION: "1.3"
+      CURRENT_PROJECT_VERSION: 4

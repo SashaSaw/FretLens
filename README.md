@@ -1,6 +1,6 @@
 # FretLens
 
-**Learn a guitar part from a performance video on your Mac.** Import a local recording, listen to the guitar on its own, slow down a phrase and follow the suggested tab. Switch to **No guitar** to practise with the remaining band.
+**Generate an editable tab from a video on Mac, iPhone or Android.** On Mac, import a local recording, listen to the guitar on its own, slow down a phrase and follow the suggested tab. Switch to **No guitar** to practise with the remaining band.
 
 FretLens runs locally. Its library keeps recent sessions, playback positions and playlists. The repository contains source code and a build script. Bring your own video.
 
@@ -8,7 +8,7 @@ FretLens runs locally. Its library keeps recent sessions, playback positions and
 
 *The Just tabs view uses a synthetic practice exercise for this screenshot.*
 
-**No LLM or hosted transcription service is involved.** Demucs and Basic Pitch run on the Mac. You can transfer the finished session to the [iPhone or Android practice app](Mobile/README.md).
+**No LLM or hosted transcription service is involved.** Basic Pitch runs locally on all three platforms. The Mac also runs Demucs for instrument separation. You can transfer the finished session to the [iPhone or Android practice app](Mobile/README.md).
 
 ## Install on macOS
 
@@ -78,9 +78,21 @@ Placement snaps to nearby recorded attacks, so you can add notes to an existing 
 
 Corrections update the tab, suggested grips and text export. The waveform and raw pitch detections stay as recorded, so you can compare the correction to the model output.
 
+### Reanalyse a section on Mac
+
+Updates and playback reuse the saved tab. To check a suspect passage, mark a loop using **Loop A** and **Set B**, then click **Reanalyse…** on the tab card or choose **Edit → Reanalyse Tab**. Without a loop the app starts with the current time window. You can type exact seconds or select **Whole song**.
+
+- **Find quieter notes** lowers the onset threshold to 0.42. **Reduce extra notes** raises it to 0.62. **Standard detection** uses 0.52. These run Basic Pitch on the saved AAC guitar track, with context from adjacent audio. The original import used an uncompressed stem, so even standard settings may yield differences.
+- **Rethink string positions** reuses the original pitch events with audio-only fingering. **Restore session baseline** returns to the saved analysis.
+- **Compare earlier .fretlens file** reads an earlier phone export with matching duration and pitch events. This can recover a previous voicing or a reviewed passage.
+
+Click **Compare** to see each changed timestamp and the low-to-high frets. A time shift appears as a removal and an addition. **Apply changes** replaces only the chosen range, excluding the end time and protecting notes within 95 ms of manual corrections. Undo reverts the entire operation while the song stays open. The pitch display retains the original detections for comparison.
+
 ### Practise on your phone
 
-Choose **Send to phone** to save a portable file, then transfer it and tap **Import** in the phone app. The file includes the original mix, guitar solo and guitar-muted accompaniment. The phone player works offline. See [mobile builds and transfer instructions](Mobile/README.md) for Xcode and Android setup.
+Tap **Import → Generate tabs from video** and choose a local recording. The phone analyses the full soundtrack, displays the video with the score and saves both locally. For separate mixes, use a Mac export.
+
+Choose **Send to phone** to save a portable file, then transfer it and tap **Import → Open a Mac session** in the phone app. The file includes the original mix, guitar solo and guitar-muted accompaniment. The phone player works offline. See [mobile builds and transfer instructions](Mobile/README.md) for Xcode and Android setup.
 
 <img src="docs/phone-library.png" alt="Phone library with recent sessions" width="290"> <img src="docs/phone-score.png" alt="Full-page mobile score with waveform and playback controls" width="290">
 
@@ -125,6 +137,13 @@ flowchart TD
     D --> Z["Portable session with three mixes"]
     E --> Z
     Z --> W["iPhone and Android offline player"]
+    R --> J["Optional range comparison"]
+    J -->|Apply| E
+    L["Local phone video"] --> O["Web Audio • mono 22.05 kHz"]
+    O --> I["Basic Pitch • ONNX Runtime Web worker"]
+    I --> H["Group notes and solve string positions"]
+    H --> DB["IndexedDB • clip, tab and corrections"]
+    DB --> W
 ```
 
 ### How notes become guitar tab
@@ -147,7 +166,7 @@ flowchart TD
 | result.json | Waveform peaks, motion, detections, visual estimates and solver output |
 | calibration.json | Legacy reference frame, anchor, colour thresholds and fret markers |
 | presentation-v1.json | Cached chord and fingering suggestions for the automatic rows |
-| edits.json | Saved corrections keyed by milliseconds. A null value removes an attack. |
+| edits.json | Saved corrections keyed by milliseconds. A null value removes an attack. An optional `_rows` array stores the approved reanalysis before corrections. |
 | tab.txt, fingerings.txt | Human-readable tab and grip guide |
 
 ## Files and privacy

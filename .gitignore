@@ -27,3 +27,4 @@ Mobile/iOS/*.xcodeproj/
 *.apk
 *.keystore
 *.ipa
+Mobile/node_modules/

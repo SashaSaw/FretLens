@@ -13,6 +13,8 @@ def export(folder, destination):
     data = json.loads((folder / "result.json").read_text())
     edits = folder / "edits.json"
     data["edits"] = json.loads(edits.read_text()) if edits.exists() else {}
+    if "_rows" in data["edits"]:
+        data["rows"] = data["edits"].pop("_rows")
     data["waves"] = {"mix": data["waves"]["mix"]}
     os.environ["PATH"] = "/opt/homebrew/bin:/usr/local/bin:" + os.environ["PATH"]
     with tempfile.TemporaryDirectory(dir=destination.parent) as work:

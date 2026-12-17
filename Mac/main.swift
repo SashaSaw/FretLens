@@ -33,6 +33,7 @@ class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigat
         redo.target=self
         redo.keyEquivalentModifierMask=[.command,.shift]
         edit.addItem(withTitle:"Chord Editor…",action:#selector(chordEditor),keyEquivalent:"").target=self
+        edit.addItem(withTitle:"Reanalyse Tab…",action:#selector(reanalyse),keyEquivalent:"").target=self
         edit.addItem(.separator())
         for (title,key,action) in [("Cut","x","cut:"),("Copy","c","copy:"),("Paste","v","paste:"),("Select All","a","selectAll:")] {
             edit.addItem(withTitle:title,action:Selector(action),keyEquivalent:key)
@@ -65,6 +66,7 @@ class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigat
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender:NSApplication)->Bool { true }
     func applicationWillTerminate(_ notification:Notification){ if worker?.isRunning == true { worker?.terminate() } }
+    @objc func reanalyse(){ js("if(d&&!document.querySelector('dialog[open]')) openReview()") }
     @objc func undoTab(){ js("menuEdit('undo')") }
     @objc func redoTab(){ js("menuEdit('redo')") }
     @objc func chordEditor(){ js("menuEdit('chord')") }
@@ -145,7 +147,8 @@ class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigat
         guard worker==nil else{return}
         do {
             try fm.createDirectory(at:folder,withIntermediateDirectories:true)
-            let log=folder.appendingPathComponent("analysis.log")
+            let preview=folder.appendingPathComponent("preview.json")
+            let log=folder.appendingPathComponent(action=="preview" ? "preview.log" : "analysis.log")
             try Data().write(to:log)
             let handle=try FileHandle(forWritingTo:log)
             let p=Process()
@@ -159,7 +162,18 @@ class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigat
                 self.worker=nil
                 try? handle.close()
                 self.js("busy('')")
-                if proc.terminationStatus==0 {self.show(folder.lastPathComponent)}
+                if action=="preview" {
+                    defer { try? fm.removeItem(at:preview) }
+                    if self.cancelled {return}
+                    guard proc.terminationStatus==0, self.current==folder,
+                          let data=try? Data(contentsOf:preview),
+                          let rows=try? JSONSerialization.jsonObject(with:data) as? [[String:Any]] else {
+                        let hint=arg.contains("export_path") ? "Choose a FretLens export from this session with matching pitch detections." : "Could not analyse this range. Check the guitar track and preview.log."
+                        self.js("failure(\(encode(hint)))")
+                        return
+                    }
+                    self.js("showComparison(\(encode(rows)))")
+                } else if proc.terminationStatus==0 {self.show(folder.lastPathComponent)}
                 else {
                     if !self.cancelled {
                         let detail=(try? String(contentsOf:log,encoding:.utf8)) ?? ""
@@ -212,6 +226,18 @@ class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigat
         case "guide":if let dir=current,let text=body["text"] as? String {
             try? text.write(to:dir.appendingPathComponent("fingerings.txt"),atomically:true,encoding:.utf8)
         }
+        case "preview":
+            if let dir=current,body["id"] as? String==dir.lastPathComponent,
+               var request=body["request"] as? [String:Any] {
+                if request["mode"] as? String=="export" {
+                    let panel=NSOpenPanel()
+                    panel.allowedContentTypes=[UTType(filenameExtension:"fretlens") ?? .data]
+                    panel.prompt="Compare"
+                    guard panel.runModal() == .OK,let url=panel.url else {return}
+                    request["export_path"]=url.path
+                }
+                start("preview",dir,encode(request))
+            }
         case "import":pick()
         case "save":save()
         case "portable":portable()

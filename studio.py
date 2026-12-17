@@ -84,7 +84,69 @@ def calibration(points,t):
         neck=a+b,radius=max(3,int(dist/(hi-lo)*.6)),window=min(int(dist),max(8,int(2*dist/(hi-lo)))),
         markers=markers,min_match=.69,low=np.maximum(0,color-delta).astype(int).tolist(),high=np.minimum(255,color+delta).astype(int).tolist())
 
+def exported_rows(path, data):
+    """Read only matching tab data. Never load audio or executable content from exports."""
+    import math
+    with Path(path).open('rb') as stream:
+        prefix=stream.read(12)
+        size=int.from_bytes(prefix[8:], 'little')
+        if prefix[:8]!=b'FRETLENS' or not 0<size<=16*1024**2:
+            raise ValueError('Invalid export')
+        previous=json.loads(stream.read(size))
+    if previous['events']!=data['events'] or abs(previous['duration']-data['duration'])>.01:
+        raise ValueError('Different recording')
+    def checked(time, frets):
+        if not (0<=time<data['duration'] and len(frets)==6 and
+                all(type(v) is int and -1<=v<=22 for v in frets)):
+            raise ValueError('Invalid tab')
+        return dict(time=time,frets=frets,detections=[],hand=None)
+    rows={}
+    for r in previous['rows']:
+        row=checked(r['time'],r['frets'])
+        row['reviewed']=r.get('reviewed') is True
+        hand=r.get('hand')
+        if isinstance(hand,(float,int)) and math.isfinite(hand) and 0<=hand<=24:
+            row['hand']=hand
+        row['detections']=[e for e in r.get('detections',[]) if e in data['events']]
+        rows[round(row['time']*1000)]=row
+    for key,frets in previous.get('edits',{}).items():
+        ms=int(key)
+        if frets is None:
+            rows.pop(ms,None)
+        else:
+            rows[ms]=checked(ms/1000,frets)
+    return [rows[k] for k in sorted(rows)]
+
+
+def retry_rows(folder, mode, start, end, export_path=None):
+    """Use aligned model windows and keep surrounding musical context for the solver."""
+    data=json.loads((folder/'result.json').read_text())
+    if not 0 <= start < end <= data['duration']+.001:
+        raise ValueError('Choose a range within the recording.')
+    events=data['events']
+    if mode=='export':
+        rows=exported_rows(export_path,data)
+    else:
+        if mode!='positions':
+            threshold={'sensitive':.42,'standard':.52,'strict':.62}[mode]
+            audio=f.decode(folder/'guitar.m4a')
+            stride=140*f.HOP
+            offset=max(0,int((start-3)*f.RATE)//stride*stride)
+            stop=min(len(audio),int((end+3)*f.RATE))
+            fresh=f.detect(f.predict(audio[offset:stop]),threshold,offset)
+            # Keep an extra second for detection grouping on either side.
+            inside=lambda t: start-1 <= t < end+1
+            events=sorted([e for e in events if not inside(e[0])] +
+                          [e for e in fresh if inside(e[0])])
+        rows=f.solve(events,[])
+    return [r for r in rows if start <= r['time'] < end]
+
+
 def analyse(action,arg):
+    if action=='preview':
+        status('Comparing guitar notes')
+        write('preview.json',retry_rows(base,**json.loads(arg)))
+        return
     if action=='track':
         data=json.loads((base/'result.json').read_text())
         cfg=json.loads(arg)

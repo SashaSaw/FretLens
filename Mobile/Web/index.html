@@ -1,8 +1,17 @@
 <!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; img-src data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; media-src blob:; img-src data:">
 <title>FretLens</title><style>@STYLE@</style>
 <body>
+<input id="pickVideo" type="file" accept="video/*" hidden>
+<dialog id="importOptions"><button class="close" onclick="$('importOptions').close()">Close</button>
+<h2>Import</h2>
+<button class="importChoice" onclick="chooseImport(true)">Generate tabs from video<small>Analyse the soundtrack on this phone. Works best with clear, isolated guitar.</small></button>
+<button class="importChoice" onclick="chooseImport(false)">Open a Mac session<small>Choose a .fretlens file with three practice mixes.</small></button>
+<button class="licenses" onclick="$('credits').showModal()">Open-source licences</button>
+</dialog>
+<dialog id="credits"><button class="close" onclick="$('credits').close()">Done</button><h2>Licences</h2><pre>@NOTICES@</pre></dialog>
+<dialog id="analysis"><h2>Building your tab</h2><p id="analysisStep"></p><progress id="analysisBar" max="1"></progress><p>Keep FretLens open. Your video stays on this device.</p><button onclick="cancelAnalysis()">Cancel</button></dialog>
 <input id="pickFile" type="file" hidden>
 @EDITING@
 @PLAYLISTS@
@@ -24,10 +33,12 @@
   <button data-icon="settings" aria-label="Score settings" onclick="$('settings').showModal()"></button>
  </header>
  <div class="flex toolbar">
-  <button onclick="$('tracks').showModal()" class="mix"><i data-icon="levels"></i><span id="mixName"></span><i data-icon="down"></i></button>
+  <button id="toggleVideo" class="mix" hidden onclick="showVideo(v.hidden)">Show video</button>
+  <button id="mixControl" onclick="$('tracks').showModal()" class="mix"><i data-icon="levels"></i><span id="mixName"></span><i data-icon="down"></i></button>
   <button id="undo" data-icon="undo" aria-label="Undo" onclick="undoEdit()"></button>
   <button id="redo" data-icon="redo" aria-label="Redo" onclick="redoEdit()"></button>
  </div>
+ <video hidden id="video" playsinline preload="auto" onclick="toggle()"></video>
  <div id="workspace">
   <div id="score"><canvas id="axis"></canvas><div id="view"><div id="tiles"></div><div id="cursor"></div></div></div>
   <div class="grip"><div class="flex between"><strong id="chord"></strong><small id="kind"></small></div><canvas id="board"></canvas><div id="notes"></div><div id="digits"></div><div id="context"></div></div>
@@ -58,8 +69,13 @@
  <button onclick="switchAudio(2)">No guitar<small>Play along with the backing track</small></button>
 </dialog>
 <dialog id="error"><h2>FretLens</h2><p id="problem"></p><button onclick="$('error').close()">Close</button></dialog>
-<div hidden><video id="video" playsinline preload="auto"></video><canvas id="frame"></canvas><span id="coverage"></span><span id="inspect"></span></div>
+<div hidden><canvas id="frame"></canvas><span id="coverage"></span><span id="inspect"></span></div>
+<script type="text/plain" id="workerSource">@WORKER@</script>
+
+<script type="text/plain" id="pitchModel">@MODEL@</script>
+<script type="text/plain" id="wasmData">@WASM@</script>
 <script>
+@TRANSCRIBE@
 @SHAPES@
 @APP@
 </script></body></html>

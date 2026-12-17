@@ -1,9 +1,10 @@
 // A null shape suppresses a detected attack. All other keys are exact milliseconds.
-let sourceRows=[],corrections={},undoStack=[],redoStack=[];
+let importedRows=[],sourceRows=[],corrections={},undoStack=[],redoStack=[];
 const rawRow=({time,frets,hand,detections,audioFrets,reviewed})=>({time,frets,hand,detections,audioFrets,reviewed});
 function overlay(rows,changes){
  const map=new Map(rows.map(r=>[Math.round(r.time*1000),rawRow(r)]));
  for(const [key,frets] of Object.entries(changes)){
+  if(key==='_rows')continue;
   const ms=Number(key);
   if(!frets){map.delete(ms);continue}
   const original=map.get(ms);
@@ -22,7 +23,8 @@ function tabText(rows){
  return lines.join('\n')
 }
 function initEdits(saved){
- sourceRows=d.rows.map(rawRow);corrections=saved||{};undoStack=[];redoStack=[];
+ importedRows=d.rows.map(rawRow);corrections=saved||{};
+ sourceRows=corrections._rows||importedRows;undoStack=[];redoStack=[];
  updateHistory();
  if(Object.keys(corrections).length){d.rows=overlay(sourceRows,corrections);interpret(d.rows);return true}
  return false
@@ -30,7 +32,7 @@ function initEdits(saved){
 function applyEdits(next,fromHistory=false){
  const scroll=surface.scrollTop;
  if(!fromHistory){undoStack.push(corrections);redoStack=[]}
- corrections=next;
+ corrections=next;sourceRows=corrections._rows||importedRows;
  updateHistory();
  d.rows=overlay(sourceRows,corrections);
  interpret(d.rows);

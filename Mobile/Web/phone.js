@@ -20,11 +20,15 @@ async function phoneMessage(op,payload){
     req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)
    });
    $('pickFile').onchange=importPhone;
+   $('pickVideo').onchange=e=>{
+    const file=e.target.files[0];e.target.value='';importVideo(file)
+   };
+   $('analysis').oncancel=e=>{e.preventDefault();cancelAnalysis()};
    return phoneHome()
   }
   case 'library':localStorage.setItem('library',JSON.stringify(payload.state));break;
   case 'home':phoneHome();break;
-  case 'import':$('pickFile').click();break;
+  case 'import':$('importOptions').showModal();break;
   case 'select':await openPhone(payload.id);break;
   case 'edits':await record('corrections',payload.id,payload.changes);break
   }
@@ -68,7 +72,8 @@ async function importPhone(){
  }catch(e){mobileError(e)}
 }
 async function openPhone(key){
- const {data,audio}=await readPhone(await record('files',key));
+ const saved=await record('files',key);
+ const {data,audio}=saved.clip?{data:saved.data,audio:[saved.clip]}:await readPhone(saved);
  const changes=await record('corrections',key);
  for(const url of media)URL.revokeObjectURL(url);
  media=audio.map(blob=>URL.createObjectURL(blob));
@@ -78,7 +83,15 @@ async function openPhone(key){
  load(entries,key,data,null,changes||data.edits)
 }
 function sync(){}
+function showVideo(visible){
+ v.hidden=!visible;
+ $('toggleVideo').textContent=visible?'Hide video':'Show video';
+ document.querySelector('main').toggleAttribute('data-video',visible)
+}
 function makeMixer(){
+ $('toggleVideo').hidden=media.length!==1;
+ $('mixControl').hidden=media.length===1;
+ showVideo(media.length===1&&innerHeight>650);
  $('artist').textContent='';
  selectedTrack=0;
  updateMix()
@@ -121,7 +134,7 @@ function updateMix(){
 }
 for(const dialog of document.querySelectorAll('dialog')){
  dialog.addEventListener('click',e=>{if(e.target===dialog&&e.clientY<dialog.getBoundingClientRect().top){
-   if(dialog.id==='fretWheel')closeCell();else dialog.close()
+   if(dialog.id==='fretWheel')closeCell();else if(dialog.id!=='analysis')dialog.close()
   }})
 }
 $('zoom').addEventListener('change',()=>{state.seconds=$('zoom').value;persist()});
@@ -129,7 +142,7 @@ function phoneBack(){
  const dialogs=document.querySelectorAll('dialog[open]');
  const active=dialogs[dialogs.length-1];
  if(active){
-  if(active.id==='fretWheel')closeCell();else active.close()
+  if(active.id==='fretWheel')closeCell();else if(active.id==='analysis')cancelAnalysis();else active.close()
  }else if(moving)clearNote();
  else if(d)goHome();
  else if($('find').value){$('find').value='';renderLibrary()}

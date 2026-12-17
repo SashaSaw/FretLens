@@ -28,7 +28,7 @@ def predict(audio):
         chunks.append(np.stack([note[0,16:-16],onset[0,16:-16]],axis=1))
     return np.concatenate(chunks)[:len(audio)//HOP].transpose(1,0,2)
 
-def detect(pred,threshold=.36):
+def detect(pred,threshold=.36,offset=0):
     notes,onsets=pred
     events=[]
     for pitch in range(40,87):
@@ -41,7 +41,7 @@ def detect(pred,threshold=.36):
             if i-last<20 and n[last:i].min()>.24 and o[i]<.55: continue
             j=i+5
             while j<len(n) and n[j]>.18: j+=1
-            events.append([round(i*HOP/RATE,3),pitch,round(float(o[i]),3),round(j*HOP/RATE,3)])
+            events.append([round((offset+i*HOP)/RATE,3),pitch,round(float(o[i]),3),round((offset+j*HOP)/RATE,3)])
             last=i
     return sorted(events)
 

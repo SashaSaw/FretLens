@@ -11,7 +11,7 @@ function artwork(seed){
 function caption(song){
  const [title,artist]=splitTitle(song.title);
  const label=element('div','song');
- label.append(element('b','',title),element('small','',artist||'Guitar tab'));
+ label.append(element('b','',title),element('small','',artist||(song.video?'Video tab':'Guitar tab')));
  return label
 }
 function renderLibrary(){
@@ -43,8 +43,8 @@ function renderLibrary(){
   else{
    const collection=lists||active;
    empty.append(artwork('FretLens'),element('h2','',collection?'Build a practice set':'Bring your tabs with you'),
-    element('p','',collection?'Group songs you want to practise together.':'Choose Send to phone on your Mac, then import the .fretlens file here to practise offline.'),
-    action(collection?active?'Choose songs':'Create playlist':'Import session',()=>collection?editPlaylist(active||null):send('import'),'primary'))
+    element('p','',collection?'Group songs you want to practise together.':'Choose a guitar video to generate your first tab, or import a session from your Mac.'),
+    action(collection?active?'Choose songs':'Create playlist':'Import',()=>collection?editPlaylist(active||null):send('import'),'primary'))
   }
   $('cards').append(empty)
  }

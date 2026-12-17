@@ -55,7 +55,7 @@ dialog{background:#1b1f22;border:1px solid #454a4e;border-radius:16px;color:inhe
 <select id="zoom" aria-label="Timeline width"><option value="3">3 sec</option><option value="6" selected>6 sec</option><option value="12">12 sec</option></select>
 <button class="icon" id="undo" title="Undo tab edit" aria-label="Undo tab edit" onclick="undoEdit()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 10l6 6M3 10h11a7 7 0 0 1 7 7v2"/></svg></button><button class="icon" id="redo" title="Redo tab edit" aria-label="Redo tab edit" onclick="redoEdit()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l6 6-6 6M21 10H10a7 7 0 0 0-7 7v2"/></svg></button></div></div>
 <div id="score"><canvas id="axis"></canvas><div id="view"><div id="tiles"></div><div id="cursor"></div></div></div>
-<div class="legend"><span>Click a string to add · Drag to move · Right-click to delete</span><span id="coverage"></span><button class="icon" id="detail" title="Toggle pitches" aria-label="Toggle pitches" onclick="details()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button></div>
+<div class="legend"><span>Click a string to add · Drag to move · Right-click to delete</span><span id="coverage"></span><button id="retry" onclick="openReview()">Reanalyse…</button><button class="icon" id="detail" title="Toggle pitches" aria-label="Toggle pitches" onclick="details()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button></div>
 </div></section>
 <div id="inspect"></div></div>
 </main>
@@ -66,9 +66,30 @@ dialog{background:#1b1f22;border:1px solid #454a4e;border-radius:16px;color:inhe
 <p id="editHint"></p><div id="frets"></div>
 <p>High e first. Use 0 for open strings and 1–22 for fretted notes.</p>
 <div class="flex between"><button type="button" id="deleteAttack" onclick="commitEdit(true)">Remove attack</button><button type="button" onclick="$('editDialog').close()">Cancel</button><button class="primary">Save notes</button></div></form></dialog>
-<dialog id="progress"><h2 id="stage"></h2><progress></progress><p>Analysing locally on this Mac.</p><button onclick="send('cancel')">Cancel</button></dialog>
+<dialog id="review">
+<h2>Reanalyse tab</h2>
+<form id="reviewForm">
+<div class="flex"><label>From (s) <input type="number" id="rangeFrom" min="0" step=".001" required></label>
+<label>To (s) <input type="number" id="rangeTo" min="0" step=".001" required></label>
+<button type="button" onclick="reviewRange(0,d.duration)">Whole song</button></div>
+<label>Method <select id="retryMode">
+<option value="sensitive">Find quieter notes</option>
+<option value="strict">Reduce extra notes</option>
+<option value="standard">Standard detection</option>
+<option value="positions">Rethink string positions</option>
+<option value="original">Restore session baseline</option>
+<option value="export">Compare earlier .fretlens file…</option>
+</select></label>
+<p id="methodInfo"></p>
+<div id="changes" hidden><b id="totals"></b><div id="difference"></div></div>
+<p class="hint">Manual edits are protected. Set a loop before opening this window to use its exact range.</p>
+<div class="flex between"><button type="button" onclick="$('review').close()">Cancel</button>
+<button class="primary" id="compareButton">Compare</button></div>
+</form></dialog>
+<dialog id="progress" oncancel="event.preventDefault();send(&quot;cancel&quot;)"><h2 id="stage"></h2><progress></progress><p>Analysing locally on this Mac.</p><button onclick="send('cancel')">Cancel</button></dialog>
 <dialog id="error"><h2>FretLens</h2><p id="problem"></p><button onclick="$('error').close()">Close</button></dialog>
 <script>
 @SHAPES@
 @APP@
+@REVIEW@
 </script></html>

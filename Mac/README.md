@@ -14,6 +14,10 @@ Launch FretLens.app from the project directory. Keep that directory in place. Th
 - Click an empty string, type a fret and press Return. Double-click a number to edit it or drag it to a new position. Right-click a fret to delete it or move it to an empty spot. While paused, click a fret and press Delete to remove it. Option bypasses grid snapping between attacks. Edit → Chord Editor allows precise timestamp and multi-string edits. Use the curved arrows or Edit → Undo (⌘Z) and Redo (⇧⌘Z) while the song stays open.
 - Send to phone saves a portable file containing the corrected tab and three mixes. See the [phone guide](../Mobile/README.md).
 
+## Compare a passage
+
+Choose Loop A and Set B, then Reanalyse… on the tab card. Set the time range, choose a method and click Compare. The two columns show the old and proposed frets from low E to high e. Apply changes commits the preview as one undoable edit. Cancel keeps the existing tab. See the [method guide](../README.md#reanalyse-a-section-on-mac).
+
 ## New session
 
 1. Choose Import video (⌘O). Each session stores its own video, six AAC stems, detection data, fingerings and tab. Imports use the guitar stem for pitch detection.

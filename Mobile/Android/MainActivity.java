@@ -40,7 +40,8 @@ public final class MainActivity extends Activity {
                 picker=callback;
                 Intent request=new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 request.addCategory(Intent.CATEGORY_OPENABLE);
-                request.setType("*/*");
+                String[] types=params.getAcceptTypes();
+                request.setType(types.length>0 && types[0].startsWith("video/")?"video/*":"*/*");
                 startActivityForResult(request,12);
                 return true;
             }

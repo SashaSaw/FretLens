@@ -95,6 +95,21 @@ assert(grips[2].labels.context.textContent.includes('3  5  5  4  3  3'));
 d.rows=savedRows;prepareGrips();
 `,env);
 console.log('Same chord name retains distinct performance grips');
+vm.runInContext(`
+const example=sourceRows.slice(0,6);
+const fresh=[{...example[1],frets:[3,-1,-1,-1,-1,-1]},
+             {...example[2],time:1.012},{...example[3],time:1.6}];
+const plan=compareRows(example,fresh,{1000:null},.5,2);
+assert.deepEqual(plan.rows.map(r=>r.time),[0,.5,1,1.6,2,2.5]);
+assert.equal(plan.diff.length,3);
+const priorRows=sourceRows;
+applyEdits({_rows:plan.rows,1000:null});
+assert.equal(cellAt(500,0),3);assert.equal(cellAt(1000,4),-1);
+undoEdit();assert.equal(sourceRows.length,priorRows.length);
+redoEdit();assert.equal(cellAt(500,0),3);
+undoEdit();
+`,env);
+console.log('Range boundaries, protected corrections and reanalysis undo/redo OK');
 const before=calls;
 vm.runInContext(`
 for(const name of ['renderGrip','describe','indexAt','tile','waveforms','interpret','buildIndex','prepareGrips','harmony','fingering']){
