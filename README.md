@@ -4,6 +4,12 @@
 
 FretLens runs locally. Its library keeps recent sessions, playback positions and playlists. The repository contains source code and a build script. Bring your own video.
 
+![FretLens Just tabs view with a moving playhead, chord names and six strings](docs/just-tabs.png)
+
+*The Just tabs view uses a synthetic practice exercise for this screenshot.*
+
+**No LLM or hosted transcription service is involved.** Demucs and Basic Pitch run on the Mac. You can transfer the finished session to the [iPhone or Android practice app](Mobile/README.md).
+
 ## Install on macOS
 
 Tested on Apple silicon with macOS 27 and the Xcode Command Line Tools. Other configurations are unverified. Allow several GB of disk space for Python, model weights and temporary audio. Setup needs internet access.
@@ -42,6 +48,28 @@ Setup creates two local Python 3.11 environments, downloads the six-stem Demucs 
 | Click the tab | Jump to a nearby attack |
 | ⌘S | Export a text tab and fingering guide |
 
+## Read and edit the tab
+
+| View | What moves | Best for |
+| --- | --- | --- |
+| **Scrolling** | The tab moves beneath a stationary playhead. | Watching the guitarist while playing |
+| **Fixed row** | The playhead moves across a stationary row. At the end it returns to the left of the next row. | Reading ahead without moving text |
+| **Just tabs** | The playhead follows the music through all the rows on one scrollable page. | Playing from the complete score |
+
+The view selector remembers your preference. Choose 3, 6 or 12 seconds per row. The rows represent time windows independent of musical bar lines. In Just tabs, scroll vertically to browse and horizontally to scrub. Click a note on any row to start there. Play, looping, speed and the selected audio mix stay available when you change views. Press Escape to leave Just tabs.
+
+### Add a missed note
+
+1. Slow the recording down and seek to the attack. **Edit tab** pauses the player. If the playhead is within 40 ms of an attack the editor opens that chord.
+2. Adjust the time in seconds or use the 50 ms buttons. The six fields show the notes at the selected time, from high e to low E. Enter a fret from 0 to 22 and check the pitch below the field. Leave the other frets intact when adding to a chord. Clear a field to remove one note.
+3. Choose **Save notes**. Mint numbers mark corrected attacks. To remove a whole column use **Remove attack**. **Undo** reverses changes from the current session, one step at a time. To move an attack, add it at the new time and remove the old one.
+
+Corrections update the tab, suggested grips and text export. The waveform and raw pitch detections stay as recorded, so you can compare the correction to the model output.
+
+### Practise on your phone
+
+Choose **Send to phone** to save a portable file, then transfer it and tap **Import session** in the phone app. The file includes the original mix, guitar solo and guitar-muted accompaniment. The phone player works offline. See [mobile builds and transfer instructions](Mobile/README.md) for Xcode and Android setup.
+
 ## Use the video to refine fingerings
 
 Audio alone can leave several ways to play the same pitch. For a steady shot, pause on a clear view of the instrument and choose **Track hand**. Enter the numbers of two visible frets as far apart as possible. Click a fixed detail on the guitar body, the centres of the two fret spaces in ascending order, then a finger touching the strings.
@@ -55,6 +83,63 @@ FretLens tracks that region and uses the estimated hand position to score string
 - Audio separation can leave some guitar in the other stems. Waveforms are normalised separately for visibility.
 - Tab spacing follows recorded time. Exported text lists attacks and timestamps without detailed rhythm or articulation notation.
 - The analysis runs on import. The player uses saved timings and shapes and prepares the scrolling score before playback. Changing zoom, window size or pitch visibility redraws the layout.
+
+## Architecture and data flow
+
+The macOS app has three parts. Swift owns the window, media files, worker processes and mixer. A local Python worker analyses the recording. A bundled WebKit interface reads the results, renders the score and handles the editor. The two phone apps reuse the player and editor without the Python worker.
+
+```mermaid
+flowchart TD
+    A["Local video"] --> B["AppKit file picker and worker"]
+    B --> C["FFmpeg • H.264 video and AAC mix"]
+    C --> D["Demucs • six stems"]
+    C --> V["OpenCV • frame motion and optional neck tracking"]
+    D --> G["Guitar stem"]
+    D --> M["AVAudioEngine • mute, solo and levels"]
+    G --> P["Basic Pitch ONNX • note and onset scores"]
+    P --> N["Filter attacks and group chord candidates"]
+    V --> H["Timed hand estimates when calibrated"]
+    N --> F["Enumerate possible strings and frets"]
+    H --> F
+    F --> S["Dynamic programming • choose a playable sequence"]
+    S --> R["result.json • timed rows and raw detections"]
+    R --> E["Apply edits.json by timestamp"]
+    E --> K["Chord labels, fingers and barres"]
+    K --> T["Cached grips, score rows and time index"]
+    C --> Q["Video playback clock"]
+    Q --> M
+    Q --> T
+    T --> U["Scrolling, Fixed row or Just tabs"]
+    U --> X["Edit tab"]
+    X --> E
+    K --> Y["Text export and fingering guide"]
+    D --> Z["Portable session with three mixes"]
+    E --> Z
+    Z --> W["iPhone and Android offline player"]
+```
+
+### How notes become guitar tab
+
+1. **Prepare media.** [The Swift shell](Mac/main.swift) runs [studio.py](studio.py) as a separate process. FFmpeg creates the playback copy and decodes stereo audio at 44.1 kHz. The worker runs the six-source HTDemucs model on CPU. It saves guitar, vocals, bass, drums, piano and residual audio as AAC tracks and stores peak values for the waveforms.
+2. **Find pitches and attacks.** [fretlens.py](fretlens.py) decodes the isolated guitar to mono at 22,050 Hz. The Basic Pitch ONNX model returns 88 note and onset scores per frame. Overlapping windows discard 16 frames at each end. A 256-sample hop gives about 11.6 ms between predictions. The detector considers MIDI pitches 40–86, applies a median filter, looks for onset peaks at or above 0.52, then checks for sustained note energy. It records start time, MIDI pitch, onset score and estimated end time.
+3. **Group attacks.** The detector rejects some repeats during a sustained note and likely octave harmonics. It groups onsets within 95 ms of the first onset in a group, keeping up to six candidates. This can collapse a fast strum into one chord.
+4. **Add visual evidence.** The worker samples frame differences four times a second for the motion graph. Optional tracking uses six frames per second. Template matching follows a fixed guitar detail. The tracker looks for the sampled finger colour in a strip along the neck, then interpolates between calibrated fret positions. It takes the median available hand estimate within 180 ms of each attack. Missing readings leave that attack unconstrained by video.
+5. **Choose a playable sequence.** For each pitch, subtract the open-string MIDI values 40, 45, 50, 55, 59 and 64. For example, G4 (67) can be high e fret 3 or B fret 8. The solver considers frets 0–22, prevents two notes occupying one string, rejects fretted spans above five frets and can drop conflicting detections at a cost. It retains up to 100 partial combinations and 32 final shapes per attack. Dynamic programming adds a movement cost between shapes, then backtracks from the cheapest complete path. The worker also saves an audio-only solution for comparison.
+6. **Suggest grips.** [shapes.js](Mac/shapes.js) considers playable notes that might still be ringing, matches pitch classes to chord templates and searches possible finger assignments including barres. When a single note fits a nearby shape within 1.6 seconds, the interface labels that suggestion separately. It can leave an ambiguous chord unnamed.
+7. **Prepare playback.** [editor.js](Mac/editor.js) overlays replacements or deletions on the automatic rows using integer millisecond keys. [score.js](Mac/score.js) builds a time-to-attack index, pitch readouts and pre-rendered score rows. [app.js](Mac/app.js) caches grip diagrams. During playback the clock selects the prepared data. Seeking, looping and speed changes realign the playhead. Changing the layout redraws the score without running the models.
+8. **Mix and transfer.** [Mixer.swift](Mac/Mixer.swift) starts the six player nodes on one audio clock and routes them through a common time stretcher. Original mode uses the video soundtrack. [portable.py](portable.py) packages a session and three mixes for offline use on a phone.
+
+### Storage map
+
+| Path inside Sessions | Contents |
+| --- | --- |
+| library.json | Playlist membership, last-opened times, resume positions and layout |
+| song folder / video.mp4, cover.jpg, *.m4a | Playback media, thumbnail and separated tracks |
+| result.json | Waveform peaks, motion, detections, visual estimates and solver output |
+| calibration.json | Optional reference frame, anchor, colour thresholds and fret markers |
+| presentation-v1.json | Cached chord and fingering suggestions for the automatic rows |
+| edits.json | Saved corrections keyed by milliseconds. A null value removes an attack. |
+| tab.txt, fingerings.txt | Human-readable tab and grip guide |
 
 ## Files and privacy
 

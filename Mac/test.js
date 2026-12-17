@@ -3,7 +3,7 @@ const code=fs.readFileSync('FretLens.app/Contents/Resources/studio.html','utf8')
 let calls=0;
 const context=new Proxy({},{get:()=>()=>{calls++}});
 function el(){
- return {style:{},clientWidth:780,clientHeight:230,hidden:false,children:[],append(){},classList:{toggle(){}},addEventListener(){},replaceChildren(){},setAttribute(){},getContext(){return context},animate(){return {pause(){},play(){},cancel(){}}},pause(){},paused:true,currentTime:0,nextElementSibling:{style:{}},value:'6'}
+ return {style:{},clientWidth:780,clientHeight:230,hidden:false,children:[],append(){},classList:{toggle(){},remove(){},add(){}},addEventListener(){},replaceChildren(){},setAttribute(){},getContext(){return context},animate(){return {pause(){},play(){},cancel(){}}},pause(){},paused:true,currentTime:0,nextElementSibling:{style:{}},value:'6'}
 }
 const elements={},messages=[];
 const env={console,Option:class{},requestAnimationFrame(){},ResizeObserver:class{observe(){}},document:{getElementById(id){return elements[id]??=el()},createElement:el,querySelector:el},window:{scrollTo(){},addEventListener(){},webkit:{messageHandlers:{studio:{postMessage(o){messages.push(o)}}}}},devicePixelRatio:2,assert};
@@ -17,6 +17,23 @@ env.session={duration:197,rows,waves:{mix:[50,20,70]},motion:[],visual:[],events
 vm.runInContext("makeMixer=()=>{};load([], 'demo',session,null)",env);
 env.cached=JSON.parse(messages.find(m=>m.op==='cache').data);
 vm.runInContext("interpret=()=>{throw Error('Unexpected recomputation')};load([], 'demo',session,cached)",env);
+vm.runInContext(`
+v.pause=()=>{v.paused=true};
+setLayout('fixed');
+assert.equal(rowAt(5.999),0);assert.equal(rowAt(6),1);
+v.currentTime=6.12;draw(true);assert.equal(activeRow,1);
+assert.equal($('tiles').style.transform,'translate3d(-780px,0,0)');
+setLayout('sheet');
+assert.equal(tiles.size,Math.ceil(d.duration/span));
+v.currentTime=49;draw(true);assert.equal(activeRow,8);
+assert.equal($('cursor').style.top,8*rowHeight+'px');
+const corrected=overlay(d.rows,{250:[-1,-1,-1,-1,5,3],500:null});
+assert.equal(corrected.length,d.rows.length);assert.equal(corrected[1].time,.25);
+assert(corrected[1].edited);assert.equal(d.rows[1].time,.5);
+assert(tabText(corrected).includes('0.250'));
+v.currentTime=0;setLayout('flow')
+`,env);
+console.log('Fixed boundaries, page wrapping, note insertion, deletion and export OK');
 const before=calls;
 vm.runInContext(`
 for(const name of ['renderGrip','describe','indexAt','tile','waveforms','interpret','buildIndex','prepareGrips','harmony','fingering']){
@@ -67,3 +84,10 @@ assert.equal(v.currentTime,30+span/2);
 assert(v.paused);
 `,env);
 console.log('Tab scrolling respects the current zoom');
+vm.runInContext(`
+const prior=d.rows.length;
+const restore=sourceRows[1].frets;
+let changes={250:[-1,-1,-1,-1,5,3],500:null};
+assert.equal(overlay(sourceRows,changes).length,prior);
+assert.deepEqual(overlay(sourceRows,{})[1].frets,restore)
+`,env);

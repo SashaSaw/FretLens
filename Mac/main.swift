@@ -89,7 +89,8 @@ class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigat
         let saved=dir.appendingPathComponent("result.json")
         let modified:(URL)->Date = { (try? $0.resourceValues(forKeys:[.contentModificationDateKey]).contentModificationDate) ?? .distantPast }
         let cached=modified(cache)>modified(saved) ? try? String(contentsOf:cache,encoding:.utf8) : nil
-        js("load(\(encode(list)),\(encode(dir.lastPathComponent)),\(json),\(cached ?? "null"))")
+        let edits=(try? String(contentsOf:dir.appendingPathComponent("edits.json"),encoding:.utf8)) ?? "{}"
+        js("load(\(encode(list)),\(encode(dir.lastPathComponent)),\(json),\(cached ?? "null"),\(edits))")
     }
     @objc func pick(){
         guard worker==nil else{return}
@@ -99,6 +100,24 @@ class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigat
         if panel.runModal() == .OK,let url=panel.url {
             start("import",library.appendingPathComponent(UUID().uuidString),url.path)
         }
+    }
+    func portable(){
+        guard let dir=current,worker==nil else{return}
+        let panel=NSSavePanel()
+        panel.nameFieldStringValue="Practice.fretlens"
+        panel.allowedContentTypes=[UTType(filenameExtension:"fretlens") ?? .data]
+        guard panel.runModal() == .OK,let url=panel.url else{return}
+        let p=Process()
+        p.executableURL=root.appendingPathComponent(".venv/bin/python")
+        p.arguments=[root.appendingPathComponent("portable.py").path,dir.path,url.path]
+        p.terminationHandler={ proc in DispatchQueue.main.async {
+            self.worker=nil
+            self.js("busy('')")
+            if proc.terminationStatus==0 {NSWorkspace.shared.activateFileViewerSelecting([url])}
+            else if !self.cancelled {self.js("failure('Phone export failed. Check free space and the six stems.')")}
+        }}
+        do {cancelled=false;try p.run();worker=p;js("busy('Preparing offline practice audio')")}
+        catch {NSAlert(error:error).runModal()}
     }
     @objc func save(){
         guard let dir=current else{return}
@@ -169,6 +188,15 @@ class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigat
         guard worker==nil else{return}
         switch op {
         case "ready","home":show()
+        case "edits":
+            if let dir=current,body["id"] as? String == dir.lastPathComponent,
+               let changes=body["changes"] as? [String:Any],let tab=body["tab"] as? String,let guide=body["guide"] as? String {
+                do {
+                    try JSONSerialization.data(withJSONObject:changes).write(to:dir.appendingPathComponent("edits.json"),options:.atomic)
+                    try tab.write(to:dir.appendingPathComponent("tab.txt"),atomically:true,encoding:.utf8)
+                    try guide.write(to:dir.appendingPathComponent("fingerings.txt"),atomically:true,encoding:.utf8)
+                } catch {js("failure('Could not save your note changes. Check disk space.')")}
+            }
         case "cache":if let dir=current,body["id"] as? String == dir.lastPathComponent,let data=body["data"] as? String, (try? JSONSerialization.jsonObject(with:Data(data.utf8))) != nil {
             try? data.write(to:dir.appendingPathComponent("presentation-v1.json"),atomically:true,encoding:.utf8)
         }
@@ -177,6 +205,7 @@ class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigat
         }
         case "import":pick()
         case "save":save()
+        case "portable":portable()
         case "select":if let id=body["id"] as? String {show(id)}
         case "folder":if let dir=current { NSWorkspace.shared.open(dir) }
         case "track":if let dir=current { start("track",dir,encode(body)) }

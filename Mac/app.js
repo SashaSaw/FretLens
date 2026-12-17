@@ -8,12 +8,13 @@ function busy(s){
 }
 function failure(s){$('problem').textContent=s;$('error').showModal()}
 function empty(){$('workspace').hidden=true}
-function load(list,folder,data,cache){
+function load(list,folder,data,cache,saved){
  $('home').hidden=true;document.querySelector('main').hidden=false;
  window.scrollTo(0,0);
  finishScrub(false);$('workspace').hidden=false;v.pause();d=data;id=folder;idx=-2;last=-1;
  $('lib').replaceChildren(...list.map(x=>new Option(x.title,x.id,false,x.id===id)));
- if(cache){d.rows=cache.rows}
+ if(initEdits(saved)){send("edits",{id,changes:corrections,tab:tabText(d.rows),guide:guide(d.rows)})}
+ else if(cache){d.rows=cache.rows}
  else{interpret(d.rows);send('cache',{id,data:JSON.stringify({rows:d.rows})})}
  send('guide',{text:guide(d.rows)});
  $('frame').width=1;
@@ -24,7 +25,7 @@ function load(list,folder,data,cache){
  $('counts').textContent=d.events.length+' detections · '+d.rows.length+' attacks';
  $('coverage').textContent=d.visual.length?d.rows.filter(r=>r.hand!=null).length+' attacks with a hand estimate':'No hand calibration yet';
  if(!d.rows.length)failure('No guitar notes passed the detection threshold. You can still listen to the stems and inspect video motion.');
- resetScore()
+ setLayout(state.layout||'flow',false)
 }
 function toggle(){if(scrub){finishScrub(false);return}if(v.paused)v.play().catch(()=>{});else v.pause()}
 function seek(t){v.currentTime=scrubLimit(t);last=-1}
@@ -33,6 +34,7 @@ function clearLoop(){A=B=null;$('loop').textContent='Loop A'}
 function loop(){if(A==null){A=v.currentTime;$('loop').textContent='Set B'}else if(B==null&&v.currentTime>A+.1){B=v.currentTime;seek(A);$('loop').textContent='Clear';v.play()}else clearLoop()}
 document.onkeydown=e=>{
  if(!$('home').hidden||!d||document.querySelector('dialog[open]')||e.target.tagName==='INPUT')return;
+ if(e.key==='Escape'&&layout==='sheet'){setLayout('flow');return}
  if(e.code==='Space'){e.preventDefault();toggle()}
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}
 };
@@ -51,7 +53,7 @@ const fields=['kind','chord','notes','digits','context'];
 function prepareGrips(){
  const lookup=new Map();
  grips=[null,...d.rows].map(r=>{
-  const key=JSON.stringify([r?.frets,r?.grip,r?.near?.grip,r?.reviewed]);
+  const key=JSON.stringify([r?.frets,r?.grip,r?.near?.grip,r?.reviewed,r?.edited]);
   if(!lookup.has(key)){
    const image=document.createElement('canvas');
    image.width=600;image.height=308;
@@ -70,7 +72,7 @@ function grip(i){
  boardContext.clearRect(0,0,600,308);boardContext.drawImage(g.image,0,0)
 }
 function renderGrip(r,c,w,h,$){
- $('kind').textContent=r?.reviewed?'Reviewed intro':r?.ringing?'Includes sustain':'At attack';
+ $('kind').textContent=r?.edited?'Edited':r?.reviewed?'Reviewed intro':r?.ringing?'Includes sustain':'At attack';
  if(!r){
   $('chord').textContent=d.rows.length?'Ready to play':'No notes';
   $('notes').textContent=d.rows.length?'Next attack at '+d.rows[0].time+' s':'';
@@ -136,4 +138,5 @@ function applyTrack(){
  $('setup').close();send('track',{time:v.currentTime,points,frets})
 }
 @LIBRARY@
+@EDITOR@
 animate();send('ready')

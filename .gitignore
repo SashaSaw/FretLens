@@ -21,3 +21,9 @@ rtl2.*
 spec.py
 check.cjs
 .env*
+Mobile/build/
+Mobile/iOS/*.xcodeproj/
+*.fretlens
+*.apk
+*.keystore
+*.ipa

@@ -1,0 +1,41 @@
+html{color-scheme:dark;-webkit-text-size-adjust:100%;touch-action:manipulation}
+body{font-size:14px;margin:0;overflow-x:hidden}
+#home{display:block;height:auto}
+aside{padding:16px;display:grid;grid-template-columns:1fr auto;gap:8px}
+aside .title,.footnote,.screen,.mixer,header strong,#lib,header svg,#readHint,#counts,#trackButton,#detail,#inspect,#phoneExport,header button:not(:first-child):not(:nth-of-type(2)),#brand svg{display:none}
+#brand{padding:2px}
+#navigation,#collections{grid-column:1/-1;display:flex;gap:7px;overflow-x:auto}
+.navItem,.firstList{flex:none;width:auto;padding:9px 11px;background:#222832}
+.navItem span{max-width:50vw}
+.shelf{padding:16px}.shelf>.title{margin-bottom:16px}.shelf h1{font-size:22px}#find{width:42vw}
+#spotlight{display:grid;gap:12px;margin-bottom:16px}
+.feature,.importCard{min-height:110px;padding:14px;width:100%}
+.caption{padding:6px;width:100%}.caption h2{font-size:20px;margin:6px 0 14px}
+.importCard h2{margin:0 0 5px}.importCard .plus{display:none}
+.importCard span{max-width:100%}
+#cards{grid-template-columns:1fr;gap:10px}.openCard .cover{display:none}
+main{padding:10px;max-width:900px}
+header{padding:0 0 9px;justify-content:space-between}
+#reading{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+#reading .seg{width:100%;justify-content:space-between}#reading .seg button{padding:9px 6px;flex:1}
+#reading .editActions{margin:0 0 0 auto}#phoneMix{max-width:45%;padding:8px;font-size:13px}
+.top,.practice,.sheet #player{display:block}.tools,.sheet .tools{padding:4px 7px 9px;gap:5px;justify-content:space-between}
+.tools span,.tools small{margin:0;font-size:10px}.tools small{display:none}
+.tools button,.tools select{padding:7px;font-size:12px}
+.scrub,.sheet .scrub{margin:6px 10px;height:28px}
+#timeline,.sheet #timeline{padding:7px;min-height:0}
+#timeline .title{margin-bottom:0!important;justify-content:space-between}
+#timeline .title>div:first-child{display:block}
+.legend{font-size:11px}.legend #coverage{display:none}
+.grip{height:auto;padding:6px 12px;border-bottom:1px solid #39404b;border-right:none}
+.grip .title{margin-bottom:3px}#board{margin:0;height:137px;max-width:400px}
+#digits,#context{font-size:11px;min-height:0}#score{margin-bottom:6px}
+.sheet #score{height:calc(100dvh - 345px);min-height:200px}
+button,select,input{min-height:32px}dialog{padding:14px;max-width:95vw}
+#editDialog .flex{flex-wrap:wrap}#editDialog button{padding:7px}
+input{font-size:16px}#frets{gap:4px}
+@media(orientation:landscape) and (max-height:500px){.practice{display:grid;grid-template-columns:38% 62%}.grip{padding:4px}.sheet #score{height:250px}}
+.grip #board{margin-top:0}
+#reading .editActions button{padding:7px 9px}
+#reading .editActions{gap:4px}
+@media(max-width:380px){#phoneMix{max-width:40%}}

@@ -33,7 +33,12 @@ dialog{background:#1b1f22;border:1px solid #454a4e;border-radius:16px;color:inhe
 <main hidden>
 <header><button onclick="goHome()">‹ Library</button><svg width="33" height="33" viewBox="0 0 36 36"><rect width="36" height="36" fill="#79e4bd" rx="10"/><path stroke="#102d25" stroke-linecap="round" stroke-width="3" d="M7 16v5m5-11v16m6-20v24m6-19v14m5-10v6"/></svg>
 <strong>FretLens</strong><select id="lib" aria-label="Session library" onchange="openSong(this.value)"></select>
-<button onclick="assignSong(id)">＋ Playlist</button><button onclick="send('folder')">Show files</button><button onclick="send('save')">Export tab</button><button class="primary" onclick="send('import')">＋ Import video</button></header>
+<button onclick="assignSong(id)">＋ Playlist</button><button onclick="send('folder')">Show files</button><button id="phoneExport" onclick="send('portable')">Send to phone</button><button onclick="send('save')">Export tab</button><button class="primary" onclick="send('import')">＋ Import video</button></header>
+<div id="reading"><div class="seg" aria-label="Tab layout">
+<button id="flow" onclick="setLayout('flow')">Scrolling</button>
+<button id="fixed" onclick="setLayout('fixed')">Fixed row</button>
+<button id="sheet" onclick="setLayout('sheet')">Just tabs</button></div>
+<small id="readHint">The tab moves under a fixed playhead.</small><div class="editActions"><button id="undo" disabled onclick="undoEdit()">Undo</button><button onclick="openEditor()">＋ Edit tab</button></div></div>
 <div id="workspace">
 <div class="top">
 <section id="player"><div class="screen"><video id="video" playsinline preload="auto"></video><canvas id="frame" style="position:absolute;inset:0;height:100%;object-fit:contain;pointer-events:none"></canvas></div>
@@ -50,21 +55,28 @@ dialog{background:#1b1f22;border:1px solid #454a4e;border-radius:16px;color:inhe
 </div>
 <section class="practice">
 <div class="grip pad">
-<div class="title">Fretting hand <small id="kind"></small></div>
-<div id="chord"></div><div id="notes"></div><canvas id="board"></canvas><div id="digits"></div><div class="hint" id="context"></div></div>
+<div class="title"><span id="chord"></span><small id="kind"></small></div>
+<canvas id="board" aria-label="Fretting hand"></canvas><div id="notes"></div><div id="digits"></div><div class="hint" id="context"></div></div>
 <div id="timeline" class="pad">
 <div class="title"><div>Tablature <small id="counts"></small></div>
 <div class="flex"><select id="zoom" aria-label="Timeline width"><option value="3">3 sec</option><option value="6" selected>6 sec</option><option value="12">12 sec</option></select>
-<button id="detail" onclick="details()">Show pitches</button><button onclick="calibrate()">Track hand</button></div></div>
+<button id="detail" onclick="details()">Show pitches</button><button id="trackButton" onclick="calibrate()">Track hand</button></div></div>
 <div id="score"><canvas id="axis"></canvas><div id="view"><div id="tiles"></div><div id="cursor"></div></div></div>
-<div class="legend"><b>● Hand + audio</b><span>○ Audio only</span><span id="coverage"></span></div>
+<div class="legend"><b>● Hand + audio</b><span>○ Audio only</span><b style="color:var(--mint)">● Edited</b><span id="coverage"></span></div>
 </div></section>
 <div id="inspect"></div></div>
 </main>
+<dialog id="editDialog"><form id="editForm">
+<h2>Edit tab</h2>
+<div class="flex"><label>Time (s) <input required id="editTime" type="number" min="0" step="0.001"></label>
+<button type="button" onclick="editAt(+$('editTime').value-.05)">−50 ms</button><button type="button" onclick="editAt(+$('editTime').value+.05)">+50 ms</button></div>
+<p id="editHint"></p><div id="frets"></div>
+<p>High e first. Use 0 for open strings and 1–22 for fretted notes.</p>
+<div class="flex between"><button type="button" id="deleteAttack" onclick="commitEdit(true)">Remove attack</button><button type="button" onclick="$('editDialog').close()">Cancel</button><button class="primary">Save notes</button></div></form></dialog>
 <dialog id="setup"><h2>Map the fretboard</h2><p>Use a clear, steady shot. Click a fixed detail on the guitar body, then two known fret positions along the middle of the neck, then a finger touching the strings. Use the widest visible fret range.</p>
 <div class="flex">Lower fret <input id="low" type="number" min="0" max="23" value="3"> Higher fret <input id="high" type="number" min="1" max="24" value="12"> <b id="instruction"></b></div>
 <canvas id="photo"></canvas>
-<div class="flex between"><small>Rebuilds this session’s tab and replaces manual edits.</small><button onclick="resetPoints()">Reset</button><button onclick="$('setup').close()">Cancel</button><button id="track" class="primary" onclick="applyTrack()">Track hand</button></div></dialog>
+<div class="flex between"><small>Rebuilds this session’s tab and keeps your saved note corrections.</small><button onclick="resetPoints()">Reset</button><button onclick="$('setup').close()">Cancel</button><button id="track" class="primary" onclick="applyTrack()">Track hand</button></div></dialog>
 <dialog id="progress"><h2 id="stage"></h2><progress></progress><p>Analysing locally on this Mac.</p><button onclick="send('cancel')">Cancel</button></dialog>
 <dialog id="error"><h2>FretLens</h2><p id="problem"></p><button onclick="$('error').close()">Close</button></dialog>
 <script>

@@ -6,9 +6,13 @@ Launch FretLens.app from the project directory. Keep that directory in place. Th
 
 - Click No guitar to start video with the other five tracks. Click Original to return to the video soundtrack. All stems resets the mixer.
 - Click a name or S to solo a stem. Click it again to restore your selection. M toggles mute and exits solo. Drag the sliders for individual volume. The six tracks share an audio clock. Some bleed can remain and a song may contain little or no sound on some tracks. Waveforms are normalised separately for visibility.
-- Click or drag any waveform to seek. Two-finger scrolling also works over the tablature. Scroll horizontally or vertically with two fingers to scrub relative to the current time. Hold Shift for finer control. These gestures keep your mix and resume only if already playing. Seeking outside a completed loop clears it. Use space to play or pause, arrows to step between attacks, and Loop A then Set B to repeat a passage.
+- Click or drag any waveform to seek. Two-finger scrolling also works over the tablature. Scroll horizontally or vertically with two fingers to scrub relative to the current time. In Just tabs, vertical scrolling browses the page. Hold Shift for finer control. These gestures keep your mix and resume only if already playing. Seeking outside a completed loop clears it. Use space to play or pause, arrows to step between attacks, and Loop A then Set B to repeat a passage.
 - The diagram uses vertical fret wires and horizontal strings, high e at the top. Gold marks the attack, mint adds context. A line joins notes played with a barre. × means skip and O means open. Nearby shapes borrow a matching grip within 1.6 seconds. Chord names and fingerings are suggestions.
 - Click Show pitches to expand the note roll, hand readings and motion graph. Hz values represent equal-tempered note centres. Onset scores are model activations.
+
+- Pick Scrolling, Fixed row or Just tabs above the video. The last two modes move the line across stationary notes. Just tabs follows all the rows on a single page.
+- Choose Edit tab to insert a missed note at the playhead. Set time first, then enter frets from high e to low E. Existing attacks are editable. Save notes stores the correction, and Undo reverses changes made while the song stays open.
+- Send to phone saves a portable file containing the corrected tab and three mixes. See the [phone guide](../Mobile/README.md).
 
 ## New session
 

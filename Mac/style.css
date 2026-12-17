@@ -79,3 +79,49 @@ aside .title small,.eyebrow{letter-spacing:1.5px;font-weight:650;font-size:10px}
 .choice input{width:auto;accent-color:var(--mint)}#choices,#membership{max-height:40vh;overflow:auto;margin-bottom:20px}
 #removeList{color:#ffac9e;margin-right:auto}.choice span{overflow-wrap:anywhere}
 header #lib{min-width:80px}header{gap:8px}#score{overscroll-behavior:contain}
+
+/* The board's top string is 31px into its canvas. Both grids start at 58px. */
+#reading{display:flex;gap:14px;align-items:center;margin:0 0 12px}
+#reading .seg button{padding:7px 15px}
+.practice .title{height:32px;min-height:32px;margin:0 0 10px;white-space:nowrap}
+#timeline .title>div:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#score,#score.expanded{margin:0 0 9px;flex:none;height:188px;min-height:0}
+#score.expanded{height:323px}
+#board{margin:27px 0 7px;height:154px}
+#chord{font-size:22px;overflow:hidden;text-overflow:ellipsis}
+#notes{height:18px;white-space:nowrap;font-size:11px}
+#digits,#context{margin:0;line-height:16px;font-size:11.5px;min-height:16px}
+#context{min-height:32px}
+.grip{height:318px}
+#timeline{min-height:318px}
+#inspect{min-height:62px}
+#cursor{z-index:2}
+#view{overflow-anchor:none}
+.fixed #cursor,.sheet #cursor{will-change:transform}
+.sheet .screen,.sheet .mixer,.sheet .grip,.sheet #detail,.sheet #trackButton,.sheet #axis,.sheet #inspect,.sheet #readHint{display:none}
+.sheet .top,.sheet .practice{display:block}
+.sheet .practice{margin-top:10px}
+.sheet #timeline{padding:10px 18px}
+.sheet #score{height:calc(100vh - 312px);min-height:320px}
+.sheet #view{left:0;overflow-x:hidden;overflow-y:auto;scrollbar-gutter:stable}
+.sheet #tiles{will-change:auto}
+.sheet #tiles canvas{background:#15191f}
+.sheet #tiles canvas.currentRow{background:#1b2929;box-shadow:inset 4px 0 var(--mint)}
+.sheet #player{display:flex;flex-direction:row;align-items:center}
+.sheet .scrub{flex:1;margin:0 14px}
+.sheet .tools{padding:8px 14px}
+.sheet #timeline .title{margin-bottom:5px}
+.sheet #timeline .legend{margin:4px 0}
+@media(max-width:1060px){#timeline .title>div:first-child{display:none}#timeline .title{justify-content:end}header strong,header svg{display:none}}
+.editActions{display:flex;gap:7px;margin-left:auto}
+#editDialog{width:470px}#editTime{width:98px}
+#frets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.editField{text-align:center}.editField input{width:100%;text-align:center;display:block;margin:8px 0;padding:9px 2px}
+.editField span{display:block;height:16px;color:var(--mint)}
+#deleteAttack{color:#ffafa4}
+@media(max-width:1070px){#readHint{display:none}}
+.grip .title{margin-bottom:0}
+.grip #board{margin-top:37px}
+#context{line-height:15px}
+#digits{white-space:normal;line-height:15px}
+@media(max-width:1020px){header button{font-size:12px;padding:7px 8px}}

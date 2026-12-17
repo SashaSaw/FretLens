@@ -62,6 +62,7 @@ function bindWave(el){
 function bindScroll(el){
  el.addEventListener('wheel',e=>{
   if(!d||e.ctrlKey||e.metaKey)return;
+  if(el===$('score')&&layout==='sheet'&&Math.abs(e.deltaY)>Math.abs(e.deltaX))return;
   e.preventDefault();
   if(scrub&&scrub.pointer!==null)return;
   const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
