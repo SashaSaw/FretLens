@@ -29,6 +29,7 @@ v.addEventListener('timeupdate',()=>{
  if(!scrub&&state.history[id]&&Math.abs(v.currentTime-state.history[id].position)>5)remember()
 });
 function leavePlayer(){
+ clearNote();
  hideVoicing();
  cancelTap();abandonGesture();
  finishScrub(false);v.pause();remember();clearLoop()

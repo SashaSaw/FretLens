@@ -19,9 +19,17 @@ function tabPoint(x,y,scroll,origin,exact=false){
  const first=flow?0:Math.max(0,Math.ceil(start*1000));
  const end=Math.min(Math.ceil(d.duration*1000)-1,flow?Infinity:Math.ceil((start+span)*1000)-1);
  if(first>end)return null;
- const i=indexAt(raw);
- const near=[d.rows[i],d.rows[i+1]].filter(r=>r&&r.time*1000>=first&&r.time*1000<=end+.001)
-  .sort((a,b)=>Math.abs(a.time-raw)-Math.abs(b.time-raw))[0];
+
+ // A nearby attack on another string must not steal a hit on a visible fret.
+ const candidates=[];
+ const radius=11*span/run;
+ for(let j=Math.max(0,indexAt(raw-radius));j<d.rows.length&&d.rows[j].time<=raw+radius;j++){
+  const r=d.rows[j];
+  if(Math.abs(raw-r.time)<=radius)candidates.push(r)
+ }
+ const near=candidates.filter(r=>r&&r.time*1000>=first&&r.time*1000<=end+.001)
+  .sort((a,b)=>Number(b.frets[string]>=0)-Number(a.frets[string]>=0)||
+    Math.abs(a.time-raw)-Math.abs(b.time-raw))[0];
  const distance=near?Math.abs(near.time-raw)*run/span:Infinity;
  const step=run/span>=105?125:250;
  const rounded=exact?Math.round(raw*1000):Math.round(raw*1000/step)*step;
@@ -56,6 +64,49 @@ function commitCell(cell,fret,from=null){
  applyEdits(next);
  return true
 }
+let selected=null,moving=false;
+const selection=element('i','selectedNote');
+function clearNote(){
+ selected=null;moving=false;selection.hidden=true;
+ $('movePrompt').hidden=$('noteActions').hidden=true;
+ surface.style.cursor=''
+}
+function selectNote(cell){
+ clearNote();selected=cell;
+ const sheet=layout==='sheet',flow=layout==='flow',t=cell.ms/1000;
+ const n=flow?0:rowAt(t);
+ selection.style.left=((sheet?0:n*width)+padX+(t-n*span)*run/span)+'px';
+ selection.style.top=((sheet?n*rowHeight:0)+58+(5-cell.string)*(sheet?21:22))+'px';
+ selection.hidden=false;$('tiles').append(selection)
+}
+function deleteSelected(){
+ const target=selected;
+ if(!target)return;
+ cancelTap();clearNote();v.pause();
+ if(cellAt(target.ms,target.string)===target.fret)commitCell(target,-1)
+}
+function beginMove(){
+ const source=fieldTarget||selected;
+ if(!source||source.fret<0)return;
+ cancelTap();closeCell();selectNote(source);moving=true;
+ $('moveText').textContent='Choose an empty spot for fret '+source.fret;
+ $('movePrompt').hidden=false
+}
+function placeNote(cell){
+ if(!selected||cell?.ms==null)return;
+ if(sameCell(selected,cell)){clearNote();return}
+ if(!commitCell(cell,selected.fret,selected))
+  $('moveText').textContent='Occupied. Choose an empty spot.'
+}
+function noteKey(e){
+ if(!selected||fieldTarget||e.target?.matches?.('input,textarea,select'))return;
+ if(e.key==='Escape'){clearNote();cancelTap()}
+ if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();deleteSelected()}
+}
+window.addEventListener('keydown',noteKey);
+window.addEventListener('pointerdown',e=>{
+ if(selected&&!e.target.closest('#noteActions,#movePrompt,#view'))clearNote()
+},true);
 function cancelTap(){
  if(delayedSeek)clearTimeout(delayedSeek.timer);
  delayedSeek=null
@@ -75,11 +126,11 @@ function preview(cell,value,blocked=false){
  tip.style.top=(y<54?y+23:y-45)+'px'
 }
 function showCell(cell,touch){
- cancelTap();v.pause();fieldTarget=cell;
+ clearNote();cancelTap();v.pause();fieldTarget=cell;
  preview(cell,cell.fret<0?'+':cell.fret);
  if(touch){
   $('wheelTitle').textContent=pointLabel(cell);
-  $('wheelRemove').hidden=cell.fret<0;
+  $('wheelMove').hidden=$('wheelRemove').hidden=cell.fret<0;
   $('fretWheel').showModal();
   wheel.scrollTop=Math.max(0,cell.fret)*42;
   wheelReadout()
@@ -134,7 +185,7 @@ wheel.onscroll=wheelReadout;
 $('fretWheel').oncancel=e=>{e.preventDefault();closeCell()};
 function abandonGesture(){
  if(gesture)clearTimeout(gesture.hold);
- gesture=null;
+ gesture=null;surface.style.cursor='';
  if(!fieldTarget)hideTarget()
 }
 function skipTo(t,resume){
@@ -143,7 +194,8 @@ function skipTo(t,resume){
 }
 surface.onpointerdown=e=>{
  if(e.target?.closest?.('.voicing'))return;
- if(e.isPrimary===false||e.button!==0||!d)return;
+ if(e.isPrimary===false||e.button!==0||!d||e.ctrlKey)return;
+ if(!moving)clearNote();
  if(fieldTarget)finishTyping(false);
  if(scrub)finishScrub(false);
  const cell=locate(e);
@@ -157,7 +209,7 @@ surface.onpointerdown=e=>{
   e.preventDefault();v.pause()
  }
  surface.setPointerCapture(e.pointerId);
- if(touch&&cell.fret>=0&&!g.seek){
+ if(!moving&&touch&&cell.fret>=0&&!g.seek){
   g.hold=setTimeout(()=>{
    if(gesture!==g||g.drag)return;
    gesture=null;showCell(cell,true)
@@ -170,14 +222,17 @@ surface.onpointermove=e=>{
   if(e.target?.closest?.(".voicing")){hideTarget();return}
   if(!fieldTarget&&e.pointerType==='mouse'&&v.paused&&!scrub){
    const cell=locate(e);
-   if(cell?.fret===-1)preview(cell,'+');else hideTarget()
+   surface.style.cursor=cell?.fret>=0?'grab':'';
+   if(moving)preview(cell,selected.fret,cell?.fret>=0&&!sameCell(selected,cell));
+   else if(cell?.fret===-1)preview(cell,'+');else hideTarget()
   }
   return
  }
  if(g.id!==e.pointerId)return;
  if(!g.drag&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<(g.touch?8:4))return;
  clearTimeout(g.hold);g.drag=true;
- if(g.seek||!(g.cell.fret>=0))return;
+ if(moving||g.seek||!(g.cell.fret>=0))return;
+ surface.style.cursor='grabbing';
  const target=locate(e);
  preview(target,g.cell.fret,target?.fret>=0&&!sameCell(target,g.cell))
 };
@@ -185,12 +240,14 @@ surface.onpointerup=e=>{
  const g=gesture;
  if(!g||g.id!==e.pointerId)return;
  abandonGesture();
+ if(moving){if(!g.drag)placeNote(g.cell);return}
  if(g.drag){
   if(!g.seek&&g.cell.fret>=0)commitCell(locate(e),g.cell.fret,g.cell);
   return
  }
  if(g.seek){skipTo(g.cell.time,g.resume);return}
  if(g.cell.fret<0||g.twice){showCell(g.cell,g.touch);return}
+ if(!g.touch&&!g.resume)selectNote(g.cell);
  // Keep the hit under the pointer until we can distinguish a double click from a seek.
  delayedSeek={cell:g.cell,resume:g.resume,timer:setTimeout(()=>{
   delayedSeek=null;skipTo(g.cell.ms/1000,g.resume)
@@ -198,9 +255,19 @@ surface.onpointerup=e=>{
 };
 surface.onlostpointercapture=surface.onpointercancel=e=>{if(e.pointerId===gesture?.id)abandonGesture()};
 surface.onpointerleave=()=>{if(!gesture&&!fieldTarget)hideTarget()};
-surface.oncontextmenu=e=>e.preventDefault();
-surface.onscroll=()=>{if(!gesture&&!fieldTarget)hideTarget()};
-surface.onwheel=()=>{cancelTap();abandonGesture();if(!fretInput.hidden)finishTyping(false)};
+surface.oncontextmenu=e=>{
+ e.preventDefault();
+ if(phone||fieldTarget||e.target.closest('.voicing'))return;
+ const cell=locate(e);
+ clearNote();cancelTap();abandonGesture();
+ if(!(cell?.fret>=0))return;
+ v.pause();selectNote(cell);
+ const menu=$('noteActions');menu.hidden=false;
+ menu.style.left=Math.max(6,Math.min(innerWidth-menu.offsetWidth-6,e.clientX))+'px';
+ menu.style.top=Math.max(6,Math.min(innerHeight-menu.offsetHeight-6,e.clientY+10))+'px'
+};
+surface.onscroll=()=>{if(!moving&&selected)clearNote();if(!gesture&&!fieldTarget)hideTarget()};
+surface.onwheel=()=>{if(!moving)clearNote();cancelTap();abandonGesture();if(!fretInput.hidden)finishTyping(false)};
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){cancelTap();abandonGesture()}});
 window.addEventListener('blur',()=>{cancelTap();abandonGesture()});
-v.addEventListener('play',()=>{cancelTap();hideTarget()});
+v.addEventListener('play',()=>{clearNote();cancelTap();hideTarget()});

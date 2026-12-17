@@ -130,7 +130,8 @@ function phoneBack(){
  const active=dialogs[dialogs.length-1];
  if(active){
   if(active.id==='fretWheel')closeCell();else active.close()
- }else if(d)goHome();
+ }else if(moving)clearNote();
+ else if(d)goHome();
  else if($('find').value){$('find').value='';renderLibrary()}
  else if(page!=='home')selectPage(state.playlists.some(p=>p.id===page)?'lists':'home');
  else return false;

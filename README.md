@@ -68,7 +68,9 @@ The view selector on the tab card remembers your preference. Choose 3, 6 or 12 s
 
 **On Mac**, click an empty spot on a string, type a fret from 0 to 22 and press Return. Double-click an existing number to replace it. Press Escape to cancel or select the whole number and press Backspace to delete just that note. Click the time ruler or Shift-click a string to seek without adding a note.
 
-**On a phone**, tap an empty spot or hold an existing number. Scroll the wheel to the fret you want and tap **Done**. The label shows the string, time and pitch. Choose **Remove note** to clear the selected string.
+**On a phone**, tap an empty spot or hold an existing number. Scroll the wheel to the fret you want and tap **Done**. The label shows the string, time and pitch. Choose **Delete** to clear the selected string, or **Move** and tap an empty destination.
+
+**On Mac**, right-click an existing fret and choose **Delete note** or **Move note**, then click an empty destination for a move. While paused, you can also click a fret and press Delete. Escape cancels the selection.
 
 **Drag a number** left or right to move it in time, or onto a different string to move the same fret number there. Changing strings changes the pitch. The destination previews as you move. Dropping onto an occupied spot leaves both notes intact. Use **Undo** to reverse the whole move.
 

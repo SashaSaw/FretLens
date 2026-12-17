@@ -22,3 +22,10 @@
 #fretWheel .between{justify-content:space-between}
 #fretWheel button{touch-action:manipulation}
 #numberWheel button{touch-action:pan-y}
+#noteActions,#movePrompt{position:fixed;z-index:12;display:flex;align-items:center;gap:4px;background:#232a31;border:1px solid #47505b;border-radius:12px;padding:5px;box-shadow:0 6px 20px #0008}
+#noteActions button,#movePrompt button{border:0;background:transparent;color:var(--mint)}
+#noteActions .remove{color:#ffaba1}
+#noteActions button:hover,#movePrompt button:hover{background:#39434d}
+#movePrompt{top:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:96vw;padding-left:12px;font-size:13px}
+#tiles .selectedNote{position:absolute;pointer-events:none;z-index:2;width:21px;height:21px;border:2px solid var(--mint);border-radius:6px;transform:translate(-50%,-50%)}
+#wheelMove{color:var(--mint)}

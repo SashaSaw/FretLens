@@ -3,6 +3,11 @@
 <dialog id="fretWheel">
 <div class="flex between"><button onclick="closeCell()">Cancel</button><strong id="wheelTitle"></strong><button class="primary" onclick="closeCell(wheelFret())">Done</button></div>
 <div class="wheelWrap"><div id="numberWheel" aria-label="Choose fret"></div></div>
-<div class="flex between"><b id="wheelPitch"></b><button id="wheelRemove" onclick="closeCell(-1)">Remove note</button></div>
+<div class="flex between"><b id="wheelPitch"></b><button id="wheelMove" onclick="beginMove()">Move</button><button id="wheelRemove" onclick="closeCell(-1)">Delete</button></div>
 </dialog>
 <output id="scrubPosition" hidden></output>
+<div id="noteActions" hidden>
+<button onclick="beginMove()">Move note</button>
+<button class="remove" onclick="deleteSelected()">Delete note</button>
+</div>
+<div id="movePrompt" hidden><span id="moveText" role="status"></span><button onclick="clearNote()">Cancel</button></div>

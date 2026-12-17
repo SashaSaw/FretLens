@@ -61,6 +61,7 @@ function details(){
  $('score').classList.toggle('expanded',panel);resetScore()
 }
 function resetScore(){
+ clearNote();cancelTap();
  hideVoicing();
  if(!d)return;
  playhead?.cancel();

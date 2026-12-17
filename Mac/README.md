@@ -11,7 +11,7 @@ Launch FretLens.app from the project directory. Keep that directory in place. Th
 - Click the bottom-right chevron on the tab card to expand the note roll, hand readings and motion graph. Hz values represent equal-tempered note centres. Onset scores are model activations.
 
 - Pick Scrolling, Fixed row or Just tabs on the tab card. The last two modes move the line across stationary notes. Just tabs follows all the rows on a single page. Hover over a chord name to see that specific voicing.
-- Click an empty string, type a fret and press Return. Double-click a number to edit it or drag it to a new position. Option bypasses grid snapping between attacks. Edit → Chord Editor allows precise timestamp and multi-string edits. Use the curved arrows or Edit → Undo (⌘Z) and Redo (⇧⌘Z) while the song stays open.
+- Click an empty string, type a fret and press Return. Double-click a number to edit it or drag it to a new position. Right-click a fret to delete it or move it to an empty spot. While paused, click a fret and press Delete to remove it. Option bypasses grid snapping between attacks. Edit → Chord Editor allows precise timestamp and multi-string edits. Use the curved arrows or Edit → Undo (⌘Z) and Redo (⇧⌘Z) while the song stays open.
 - Send to phone saves a portable file containing the corrected tab and three mixes. See the [phone guide](../Mobile/README.md).
 
 ## New session
